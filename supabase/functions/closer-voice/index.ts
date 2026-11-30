@@ -13,7 +13,7 @@ function pasoPorMundo(nodeId: string | null): number | null {
   const m = Number(String(nodeId ?? "").split(".")[0]);
   return Number.isInteger(m) && m >= 1 && m <= 6 ? m : null;
 }
-const CLAUDE_MODEL = "claude-sonnet-4-5";
+// Mensaje 184: el modelo de cada agente vive en _shared/modelos.ts.
 
 // Bloque de prompt con caché de Anthropic. Todo lo FIJO va primero y marcado;
 // lo variable va después. Si se intercalan, el prefijo cacheado se rompe.
@@ -47,6 +47,7 @@ import { armarEventoDePractica, guardarEventoDePractica, type PracticaGuardada }
 import { idsConcedidos, acusacionesARevisar, entradaJuezConArgumento, clasificarRevision, hayQueReescribir, bloqueRevisionJuez, recordatorioFallaCritica, type RevisionJuez } from "../_shared/replica_revisada.ts";
 import { explicarPorQue } from "../_shared/porque.ts";
 import { bloqueParaEscribir, moldeDelPaso } from "../_shared/guia.ts";
+import { MODELO_ACTUAL, modelosDePrueba, modeloPara, SIN_PRUEBA, type ModelosDePrueba } from "../_shared/modelos.ts";
 import { PROMPT_ALCANCE, HERRAMIENTA_ALCANCE, hayAlcanceQueRevisar, armarEntradaAlcance, loQuePideElNodo, moldesDesde, alcanceDeRespuesta } from "../_shared/alcance.ts";
 import { calcularSeguimiento, lineasDeSeguimiento, type Intento, type GuionDeNodo } from "../_shared/seguimiento.ts";
 import { PROMPT_FICHA, validarFicha, catalogoDelCerebro, fichaDeRespaldo, fichaDePeticion, bloqueActor, bloqueEvaluador, type FichaCliente } from "../_shared/ficha_cliente.ts";
@@ -88,6 +89,8 @@ async function logLlmCall(row: {
   company_id?: string | null;
   seller_id?: string | null;
   analisis_turnos?: unknown;
+  /** Mensaje 184: el modelo que contestó esta llamada. */
+  model?: string;
 }) {
   try {
     const admin = getAdmin();
@@ -98,7 +101,7 @@ async function logLlmCall(row: {
     const { error } = await admin.from("llm_calls").insert({
       phase: row.phase,
       prompt_version: PROMPT_VERSION,
-      model: CLAUDE_MODEL,
+      model: row.model ?? MODELO_ACTUAL,
       input_tokens: row.input_tokens,
       output_tokens: row.output_tokens,
       cached_tokens: row.cached_tokens ?? null,
@@ -536,7 +539,7 @@ Responde JSON exacto:
 
 
 /** De quién es la llamada, para guardarla en llm_calls. */
-type QuienLlama = { session_id?: string | null; company_id?: string | null; seller_id?: string | null };
+type QuienLlama = { session_id?: string | null; company_id?: string | null; seller_id?: string | null; prueba?: ModelosDePrueba };
 
 /**
  * Mensaje 115: TODAS las llamadas cortas al modelo pasan por aquí, y aquí se
@@ -546,10 +549,12 @@ type QuienLlama = { session_id?: string | null; company_id?: string | null; sell
  */
 async function llamarModelo(apiKey: string, cuerpo: Record<string, unknown>, fase: string, quien: QuienLlama): Promise<any> {
   const t0 = Date.now();
+  // Mensaje 184: la ficha del cliente es parte de la conversación; todo lo demás que pasa por aquí es revisión.
+  const modelo = modeloPara(fase === "ficha_cliente" ? "conversacion" : "revision", quien.prueba ?? SIN_PRUEBA);
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
-    body: JSON.stringify({ model: CLAUDE_MODEL, ...cuerpo }),
+    body: JSON.stringify({ model: modelo, ...cuerpo }),
   });
   if (!r.ok) throw new Error(`modelo HTTP ${r.status}`);
   const j = await r.json();
@@ -558,6 +563,7 @@ async function llamarModelo(apiKey: string, cuerpo: Record<string, unknown>, fas
   if (j?.stop_reason === "max_tokens") console.warn("[closer-voice] respuesta cortada por max_tokens", { fase, output_tokens: u.output_tokens ?? null, session_id: quien.session_id ?? null });
   enSegundoPlano(logLlmCall({
     phase: fase,
+    model: modelo,
     input_tokens: u.input_tokens ?? null,
     output_tokens: u.output_tokens ?? null,
     cached_tokens: u.cache_read_input_tokens ?? null,
@@ -803,6 +809,9 @@ Deno.serve(async (req) => {
     body.company_id = quien.companyId;
     body.seller_id = quien.sellerId;
   }
+  // Mensaje 184: solo la red (llave de servicio) puede pedir otro modelo, y solo
+  // de la lista. A cualquier otro se le ignora: la app de los vendedores no cambia.
+  (body as any).modelos_de_prueba = modelosDePrueba(body, quien.tipo === "servicio");
 
   // Mensaje 164: la red prueba la vara con textos fijos (que un ejemplo bueno
   // se quede igual y uno malo cambie). Solo con la llave de servicio.
@@ -844,7 +853,7 @@ async function probarVara(body: { node_id?: unknown; conversation_history?: unkn
     if (t.tipo === "mision") { ev.mision = t.texto; lugar.push("mision"); }
     else { lugar.push(`obs${ev.observations.length}`); ev.observations.push({ criterio_id: "prueba", error: "", mejora: "", ejemplo: t.texto }); }
   }
-  const quienVara = { session_id: crypto.randomUUID(), company_id: null, seller_id: null };
+  const quienVara = { session_id: crypto.randomUUID(), company_id: null, seller_id: null, prueba: ((body as any).modelos_de_prueba ?? SIN_PRUEBA) as ModelosDePrueba };
   const vara = await pasarPorLaVara({
     ev, guion, paso: pasoPorMundo(nodeId), conversacion,
     llamar: (entrada, n) => llamarVara(apiKey, entrada, quienVara, n),
@@ -1012,6 +1021,8 @@ async function agregarMetaYSeguimiento(admin: any, resultado: any, practica: any
 }
 
 async function atender(body: ReqBody): Promise<Response> {
+  // Mensaje 184: los modelos de esta petición (los de la app, salvo que la red pida otros).
+  const prueba: ModelosDePrueba = (body as any).modelos_de_prueba ?? SIN_PRUEBA;
   try {
     const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
     if (!apiKey) throw new Error("ANTHROPIC_API_KEY not configured");
@@ -1029,7 +1040,7 @@ async function atender(body: ReqBody): Promise<Response> {
         if (typeof cerebro === "string") { try { cerebro = JSON.parse(cerebro); } catch { cerebro = {}; } }
         const catalogo = catalogoDelCerebro(cerebro);
         const tipico = String(cerebro?.CLIENTE_TIPICO ?? "").slice(0, 1500);
-        const crudo = await llamarTexto(apiKey, PROMPT_FICHA, `Productos activos:\n${catalogo.slice(0, 3000) || "(vacío)"}\n\nCliente típico:\n${tipico || "(vacío)"}\n\nTipo de cliente: ${tipo}`, 400, 0.9, "ficha_cliente", { session_id: (body as any).session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null });
+        const crudo = await llamarTexto(apiKey, PROMPT_FICHA, `Productos activos:\n${catalogo.slice(0, 3000) || "(vacío)"}\n\nCliente típico:\n${tipico || "(vacío)"}\n\nTipo de cliente: ${tipo}`, 400, 0.9, "ficha_cliente", { session_id: (body as any).session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null, prueba });
         const t = crudo.replace(/```json|```/g, "");
         const i = t.indexOf("{"), j = t.lastIndexOf("}");
         if (i >= 0 && j > i) ficha = validarFicha(JSON.parse(t.slice(i, j + 1)), tipo, catalogo);
@@ -1251,6 +1262,8 @@ async function atender(body: ReqBody): Promise<Response> {
       { role: "user", content: transcript },
     ];
 
+    // Mensaje 184: la calificación usa el modelo del evaluador; la conversación, el suyo.
+    const modeloPrincipal = modeloPara(phase === "evaluate" ? "evaluador" : "conversacion", prueba);
     const claudeStart = Date.now();
     const claudeRes = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -1260,7 +1273,7 @@ async function atender(body: ReqBody): Promise<Response> {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: CLAUDE_MODEL,
+        model: modeloPrincipal,
         // evaluate devuelve analisis_turnos (un bloque por turno): con 1024
         // se truncaba el JSON en prácticas largas, y 4096 seguía quedando corto
         // en prácticas de 12 turnos (nodo 3.6) → JSON truncado → parseo fallido.
@@ -1282,6 +1295,7 @@ async function atender(body: ReqBody): Promise<Response> {
       // Log the failed call too (tokens unknown)
       await logLlmCall({
         phase,
+        model: modeloPrincipal,
         input_tokens: null,
         output_tokens: null,
         latency_ms: claudeLatencyMs,
@@ -1314,6 +1328,7 @@ async function atender(body: ReqBody): Promise<Response> {
     if (phase !== "evaluate") {
       enSegundoPlano(logLlmCall({
         phase,
+        model: modeloPrincipal,
         input_tokens: inputTokens,
         output_tokens: outputTokens,
         cached_tokens: cachedTokens,
@@ -1358,7 +1373,7 @@ async function atender(body: ReqBody): Promise<Response> {
     }
 
     // Every successful response includes the prompt_version and model that produced it.
-    const meta = { prompt_version: PROMPT_VERSION, model: CLAUDE_MODEL, degraded };
+    const meta = { prompt_version: PROMPT_VERSION, model: modeloPrincipal, degraded };
 
 
     if (phase === "generate_example") {
@@ -1423,6 +1438,7 @@ async function atender(body: ReqBody): Promise<Response> {
       // Auditoría: el análisis turno por turno se guarda en llm_calls.
       enSegundoPlano(logLlmCall({
         phase,
+        model: modeloPrincipal,
         input_tokens: inputTokens,
         output_tokens: outputTokens,
         cached_tokens: cachedTokens,
@@ -1536,7 +1552,7 @@ async function atender(body: ReqBody): Promise<Response> {
         try {
           for (let intento = 1; intento <= 2; intento++) {
             try {
-              const juicios = await llamarJuez(apiKey, entradaJuez, { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null }, acusaciones.length);
+              const juicios = await llamarJuez(apiKey, entradaJuez, { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null, prueba }, acusaciones.length);
               if (!juicios) throw new Error("el juez no entregó juicios");
               juez.juzgadas = juicios.length;
               juez.intentos = intento;
@@ -1569,7 +1585,7 @@ async function atender(body: ReqBody): Promise<Response> {
         });
         for (let intento = 1; intento <= 3; intento++) {
           try {
-            const veredictos = await llamarAuditor(apiKey, PROMPT_AUDITOR, entrada, 3000, { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null });
+            const veredictos = await llamarAuditor(apiKey, PROMPT_AUDITOR, entrada, 3000, { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null, prueba });
             if (!Array.isArray(veredictos)) throw new Error("el auditor no entregó veredictos");
             return { ok: true, revisados: textos.length, veredictos, intentos: intento };
           } catch (e) {
@@ -1646,7 +1662,7 @@ async function atender(body: ReqBody): Promise<Response> {
       // red busca los ids de las fallas en toda la respuesta).
       {
         const tVara = Date.now();
-        const quienVara = { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null };
+        const quienVara = { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null, prueba };
         const vara = await pasarPorLaVara({
           ev: evaluation,
           guion: practice_script,
@@ -1802,7 +1818,7 @@ async function atender(body: ReqBody): Promise<Response> {
               }) }],
               tools: [HERRAMIENTA_ALCANCE],
               tool_choice: { type: "tool", name: HERRAMIENTA_ALCANCE.name },
-            }, "alcance", { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null });
+            }, "alcance", { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null, prueba });
             const alcance = alcanceDeRespuesta(j, pasoAlcance, fullHistory, fallasHechas);
             if (alcance) (evaluation as any).alcance = alcance;
             const aud = ((evaluation as any).auditoria ??= {});
@@ -1841,7 +1857,7 @@ async function atender(body: ReqBody): Promise<Response> {
         const ids = idsConcedidos(r0, evOriginal);
         const aRevisar = acusacionesARevisar(ids, evOriginal, practice_script);
         if (aRevisar.length > 0) {
-          const quienJuez = { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null };
+          const quienJuez = { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null, prueba };
           const argumento = [
             ...(Array.isArray(body.replica_thread) ? body.replica_thread.filter((m) => m.role !== "assistant").map((m) => m.content) : []),
             String(body.user_message ?? ""),
@@ -1899,7 +1915,7 @@ async function atender(body: ReqBody): Promise<Response> {
         const r3: any = parsed;
         const msg = String(r3.message ?? "");
         if (msg.trim()) {
-          const quienVara = { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null };
+          const quienVara = { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null, prueba };
           const pasoReplica = pasoNodo ?? pasoPorMundo(node_id);
           try {
             const r = await revisarRespuestaDeDisputa({
@@ -2017,7 +2033,7 @@ async function atender(body: ReqBody): Promise<Response> {
           600,
           0,
           "reescritura",
-          { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null },
+          { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null, prueba },
         );
         closerResponse.message = contieneGroserias(limpio) || !limpio.trim()
           ? closerResponse.message.replace(/[a-záéíóúñü]+/gi, (w) => (contieneGroserias(` ${w} `) ? "…" : w))

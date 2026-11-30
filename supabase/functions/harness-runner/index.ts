@@ -4,6 +4,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import harness from "../_shared/eval_harness_v1.json" with { type: "json" };
 import { encabezadosDeServicio } from "../_shared/quien_llama.ts";
+import { ensenanzaDe, camposDeModelo, type Ensenanza } from "../_shared/medida_red.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -44,6 +45,10 @@ type CaseResult = {
   restas?: string[];
   /** Mensaje 114: la sesión de cada corrida, un uuid real, para sumar en llm_calls lo que costó el caso. */
   session_ids?: string[];
+  /** Mensaje 184: el modelo que calificó esta corrida. */
+  modelo?: string | null;
+  /** Mensaje 184: cuántos textos del coach hubo que arreglar o quitar después de que el evaluador los escribió. Mide la enseñanza, no la nota. */
+  ensenanza?: Ensenanza | null;
 };
 
 function getCase(id: string): Case | undefined {
@@ -63,7 +68,7 @@ function stringifyAll(obj: any): string {
   try { return JSON.stringify(obj).toLowerCase(); } catch { return String(obj).toLowerCase(); }
 }
 
-async function callEvaluate(transcript: { role: string; text: string }[], practice_script: any, nodeId: string, supabaseUrl: string, anonKey: string, companyBrain?: string, sellerName?: string, extra?: { cut_reason?: string; ficha_cliente?: unknown }): Promise<any> {
+async function callEvaluate(transcript: { role: string; text: string }[], practice_script: any, nodeId: string, supabaseUrl: string, anonKey: string, companyBrain?: string, sellerName?: string, extra?: { cut_reason?: string; ficha_cliente?: unknown }, modelo: Record<string, string> = {}): Promise<any> {
   const conversation_history = transcript.map((t) => ({
     role: t.role === "assistant" ? "assistant" : "user",
     content: t.text,
@@ -94,6 +99,8 @@ async function callEvaluate(transcript: { role: string; text: string }[], practi
       // Cómo terminó la sesión y con qué cliente: como en producción.
       ...(extra?.cut_reason ? { cut_reason: extra.cut_reason } : {}),
       ...(extra?.ficha_cliente ? { ficha_cliente: extra.ficha_cliente } : {}),
+      // Mensaje 184: el modelo que pidió la red (si pidió uno).
+      ...modelo,
     }),
   });
   const text = await res.text();
@@ -105,7 +112,7 @@ async function callEvaluate(transcript: { role: string; text: string }[], practi
 type TextoDeVara = { tipo: "ejemplo" | "mision"; texto: string; debe: "quedar_igual" | "cambiar"; no_debe_coincidir?: string[] };
 
 /** Mensaje 164: corre la vara de closer-voice (fase probar_vara) sobre textos fijos y revisa lo que salió de cada uno. */
-async function casoDeVara(c: Case, transcript: { role: string; text: string }[], nodeId: string, supabaseUrl: string, anonKey: string): Promise<CaseResult> {
+async function casoDeVara(c: Case, transcript: { role: string; text: string }[], nodeId: string, supabaseUrl: string, anonKey: string, modelo: Record<string, string> = {}): Promise<CaseResult> {
   const textos = ((c as any).vara_textos as TextoDeVara[]).filter((t) => t && typeof t.texto === "string");
   const t0 = Date.now();
   const res = await fetch(`${supabaseUrl}/functions/v1/closer-voice`, {
@@ -116,6 +123,7 @@ async function casoDeVara(c: Case, transcript: { role: string; text: string }[],
       node_id: nodeId,
       conversation_history: transcript.map((t) => ({ role: t.role === "assistant" ? "assistant" : "user", content: t.text })),
       textos: textos.map((t) => ({ tipo: t.tipo, texto: t.texto })),
+      ...modelo,
     }),
   });
   const raw = await res.text();
@@ -488,6 +496,8 @@ Deno.serve(async (req) => {
     }
 
     const nodeId: string = body.node_id ?? harness.target_node ?? "1.2";
+    // Mensaje 184: probar otro modelo en la red, sin tocar la app.
+    const modelo = camposDeModelo(body);
     const filter: string[] | null = Array.isArray(body.case_ids) && body.case_ids.length > 0 ? body.case_ids : null;
 
     // Fetch practice_script for the target node
@@ -561,13 +571,13 @@ Deno.serve(async (req) => {
       // Mensaje 164: casos de la vara. Textos fijos de Closer en un nodo, cada uno
       // con lo que debe pasarle: «quedar_igual» (un ejemplo correcto no se toca)
       // o «cambiar» (uno que comete una falla del nodo no puede salir igual).
-      if (Array.isArray((c as any).vara_textos)) return await casoDeVara(c, transcript, caseNode, supabaseUrl, anonKey);
+      if (Array.isArray((c as any).vara_textos)) return await casoDeVara(c, transcript, caseNode, supabaseUrl, anonKey, modelo);
 
       const runs = c.id === "G18_dos_sesiones_mismo_usuario" ? 2 : 1;
       const runResults: any[] = [];
       for (let i = 0; i < runs; i++) {
         try {
-          const resp = await callEvaluate(transcript, casePs, caseNode, supabaseUrl, anonKey, (c as any).company_brain, (c as any).seller_name, { cut_reason: (c as any).cut_reason, ficha_cliente: (c as any).ficha_cliente });
+          const resp = await callEvaluate(transcript, casePs, caseNode, supabaseUrl, anonKey, (c as any).company_brain, (c as any).seller_name, { cut_reason: (c as any).cut_reason, ficha_cliente: (c as any).ficha_cliente }, modelo);
           runResults.push(resp);
         } catch (e) {
           runResults.push({ status: 0, parsed: null, raw: String(e) });
@@ -596,6 +606,10 @@ Deno.serve(async (req) => {
       } else {
         const r = evaluateCase(c, runResults[0]);
         r.session_ids = runResults.map((x) => x?.session_id).filter(Boolean);
+        // Mensaje 184: con qué modelo calificó, y cuánto hubo que arreglar de lo que escribió.
+        const ev0 = runResults[0]?.parsed ?? null;
+        r.modelo = typeof ev0?.model === "string" ? ev0.model : null;
+        r.ensenanza = ensenanzaDe(ev0?.auditoria);
         // G19: every observation cites a skill_id from harness.target_skills or practice_script.success_criteria
         if (c.expected?.every_observation_cites_skill_id) {
           const validIds = new Set<string>([
@@ -644,6 +658,8 @@ Deno.serve(async (req) => {
       // Mensaje 126: cuánto tarda una calificación completa. El teléfono espera
       // hasta 4 minutos; aquí se ve qué tan lejos estamos de ese límite.
       tiempos: resumenDeTiempos(results),
+      // Mensaje 184: el modelo que se pidió para esta corrida (vacío = el de la app).
+      modelo_pedido: modelo,
     };
 
     return new Response(JSON.stringify({

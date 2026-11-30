@@ -1,5 +1,6 @@
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { MODELO_DE } from "../_shared/modelos.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,7 +12,8 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
-const MODEL = "claude-sonnet-4-5";
+// Mensaje 184: el modelo vive en _shared/modelos.ts.
+const MODEL = MODELO_DE.coach_manager;
 const PROMPT_VERSION = "coach-rec-v1";
 
 const SYSTEM_PROMPT = `Eres Closer, coach de ventas de un vendedor específico, hablándole a su MANAGER.

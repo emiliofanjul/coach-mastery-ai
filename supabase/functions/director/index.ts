@@ -26,9 +26,11 @@
 import { verificarCritica } from "../_shared/critica.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { quienLlama, respuestaNoAutorizado } from "../_shared/quien_llama.ts";
+import { MODELO_DE } from "../_shared/modelos.ts";
 
 const DIRECTOR_VERSION = "v2.6.0-sonnet";
-const DIRECTOR_MODEL = "claude-sonnet-4-5";
+// Mensaje 184: el modelo vive en _shared/modelos.ts.
+const DIRECTOR_MODEL = MODELO_DE.director;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

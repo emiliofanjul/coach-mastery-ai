@@ -7,19 +7,44 @@ export type Resultado = {
   score: number | null;
   reasons: string[];
   veredictos: string[];
+  /** Mensaje 184: el modelo que calificó. */
+  modelo?: string | null;
+  /** Mensaje 184: lo que las revisiones tuvieron que arreglar de lo que escribió el evaluador. */
+  ensenanza?: Ensenanza | null;
 };
+
+/** Mensaje 184: cuántos textos del coach hubo que arreglar o quitar. */
+export type Ensenanza = { auditor: number; filtros: number; vara_corrigio: number; vara_quito: number; revisados: number };
+
+/** Mensaje 184: suma la enseñanza de varias corridas. */
+export function sumarEnsenanza(rs: (Resultado | undefined)[]): Ensenanza & { casos: number } {
+  const t = { auditor: 0, filtros: 0, vara_corrigio: 0, vara_quito: 0, revisados: 0, casos: 0 };
+  for (const r of rs) {
+    const e = r?.ensenanza;
+    if (!e) continue;
+    t.casos += 1;
+    t.auditor += e.auditor; t.filtros += e.filtros; t.vara_corrigio += e.vara_corrigio; t.vara_quito += e.vara_quito; t.revisados += e.revisados;
+  }
+  return t;
+}
 
 /** Texto compacto para pegar en la conversación: solo lo que hay que revisar. */
 export function armarReporte(
-  version: string, casos: Caso[], corridas: number, res: Record<string, Resultado[]>, mundos: number[],
+  version: string, casos: Caso[], corridas: number, res: Record<string, Resultado[]>, mundos: number[], modelo = "el de la app",
 ): string {
   const lineas: string[] = [];
   const fecha = new Date().toISOString().slice(0, 16).replace("T", " ");
-  lineas.push(`RED ${version} · ${fecha} · ${casos.length} casos × ${corridas} corrida(s) · mundos ${mundos.join(",")}`);
+  lineas.push(`RED ${version} · ${fecha} · ${casos.length} casos × ${corridas} corrida(s) · mundos ${mundos.join(",")} · modelo: ${modelo}`);
+  // Mensaje 184: el modelo que de verdad calificó (lo dice cada respuesta).
+  const usados = [...new Set(casos.flatMap((c) => (res[c.id] ?? []).map((r) => r?.modelo).filter((m): m is string => typeof m === "string" && m.length > 0)))];
+  if (usados.length) lineas.push(`calificó: ${usados.join(", ")}`);
   for (let k = 0; k < corridas; k++) {
     const rs = casos.map((c) => res[c.id]?.[k]).filter(Boolean) as Resultado[];
     const cuenta = (s: string) => rs.filter((r) => r.status === s).length;
     lineas.push(`corrida ${k + 1}: ${cuenta("pass")} ✓ · ${cuenta("fail")} ✗ · ${cuenta("skipped")} omitidos · ${cuenta("error")} errores`);
+    // Mensaje 184: la enseñanza. Cuántos textos del coach hubo que arreglar o quitar después de escritos.
+    const e = sumarEnsenanza(rs);
+    if (e.casos) lineas.push(`   enseñanza: ${e.revisados} textos revisados · auditor arregló ${e.auditor} · filtros quitaron ${e.filtros} · vara corrigió ${e.vara_corrigio} · vara quitó ${e.vara_quito}`);
   }
   const notas = (c: Caso) => (res[c.id] ?? []).map((r) => (r.score ?? "—")).join("·");
   const fallas = casos.filter((c) => (res[c.id] ?? []).some((r) => r.status === "fail" || r.status === "error"));

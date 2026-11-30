@@ -18,6 +18,14 @@ const SUPABASE_ANON = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
 const RUNNER_URL = `${SUPABASE_URL}/functions/v1/harness-runner`;
 const CONCURRENCIA = 6;
 
+// Mensaje 184: probar otro modelo en la red sin tocar la app. «actual» no manda
+// nada: califica el modelo que usan los vendedores.
+const MODELOS = [
+  { id: "actual", etiqueta: "El de la app", campos: {} },
+  { id: "sonnet55", etiqueta: "Sonnet 5.5", campos: { modelo: "claude-sonnet-5-5" } },
+  { id: "opus55", etiqueta: "Opus 5.5 califica, Sonnet 5.5 revisa", campos: { modelo: "claude-sonnet-5-5", modelo_evaluador: "claude-opus-5-5" } },
+] as const;
+
 export const Route = createFileRoute("/red")({
   head: () => ({ meta: [
     { title: "Red de seguridad del evaluador — Closer" },
@@ -52,6 +60,7 @@ function RedPage() {
   const [casos, setCasos] = useState<Caso[]>([]);
   const [mundos, setMundos] = useState<number[]>([]);
   const [corridas, setCorridas] = useState(3);
+  const [modelo, setModelo] = useState<(typeof MODELOS)[number]["id"]>("actual");
   const [res, setRes] = useState<Record<string, Resultado[]>>({});
   const [hechos, setHechos] = useState(0);
   const [total, setTotal] = useState(0);
@@ -97,9 +106,10 @@ function RedPage() {
         const { c, k } = tareas[siguiente++];
         let r: Resultado;
         try {
-          const out = await llamar(token, { case_ids: [c.id] });
+          const pedido = MODELOS.find((m) => m.id === modelo)?.campos ?? {};
+          const out = await llamar(token, { case_ids: [c.id], ...pedido });
           const x = out?.results?.[0] ?? {};
-          r = { status: x.status ?? "error", score: typeof x.score === "number" ? x.score : null, reasons: x.reasons ?? [], veredictos: x.veredictos ?? [] };
+          r = { status: x.status ?? "error", score: typeof x.score === "number" ? x.score : null, reasons: x.reasons ?? [], veredictos: x.veredictos ?? [], modelo: x.modelo ?? null, ensenanza: x.ensenanza ?? null };
         } catch (e) {
           r = { status: "error", score: null, reasons: [e instanceof Error ? e.message : String(e)], veredictos: [] };
         }
@@ -114,7 +124,7 @@ function RedPage() {
   }
 
   async function copiar() {
-    const texto = armarReporte(version, elegidos, corridas, res, mundos);
+    const texto = armarReporte(version, elegidos, corridas, res, mundos, MODELOS.find((m) => m.id === modelo)?.etiqueta);
     try { await navigator.clipboard.writeText(texto); setAviso("Reporte copiado. Pégalo en la conversación."); }
     catch { setAviso("No pude copiar al portapapeles; selecciona el texto de abajo."); }
   }
@@ -151,6 +161,17 @@ function RedPage() {
               className="px-3 py-1 rounded-full border"
               style={{ borderColor: corridas === n ? "#FF6B2B" : "rgba(255,255,255,0.2)", color: corridas === n ? "#FF6B2B" : "rgba(255,255,255,0.6)" }}>
               {n === 1 ? "1 vez" : `${n} veces`}
+            </button>
+          ))}
+        </div>
+        {/* Mensaje 184: con qué modelo califica esta corrida. No cambia la app. */}
+        <div className="flex flex-wrap gap-2 items-center font-['DM_Sans'] text-sm">
+          <span className="text-white/60">Modelo:</span>
+          {MODELOS.map((m) => (
+            <button key={m.id} disabled={estado === "corriendo"} onClick={() => setModelo(m.id)}
+              className="px-3 py-1 rounded-full border"
+              style={{ borderColor: modelo === m.id ? "#FF6B2B" : "rgba(255,255,255,0.2)", color: modelo === m.id ? "#FF6B2B" : "rgba(255,255,255,0.6)" }}>
+              {m.etiqueta}
             </button>
           ))}
         </div>
