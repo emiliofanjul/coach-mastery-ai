@@ -2,6 +2,7 @@
 // Bebe del Cerebro (doctrina.server.ts): documento completo + criterios de
 // ejecución de los practice_script. Ya NO inyecta tarjetas sueltas por mundo.
 
+import { MODELO_DE, cuerpoPara } from "../../supabase/functions/_shared/modelos";
 import {
   getCerebro,
   getCriteriosEjecucion,
@@ -11,7 +12,8 @@ import {
 
 
 export const PITCH_PROMPT_VERSION = "pitch-v3.0.0-dos-ejes-relacion-uso";
-export const PITCH_MODEL = "claude-sonnet-4-5";
+// Mensaje 186: el modelo y cómo se le habla viven en supabase/functions/_shared/modelos.ts.
+export const PITCH_MODEL = MODELO_DE.pitch;
 const TIMEOUT_MS = 300_000;
 
 /** V20 — largo máximo del `content` por sección (caracteres). Total objetivo < 4,500. */
@@ -1097,13 +1099,13 @@ async function callClaude(
         // defecto entre la 1ª y la 6ª sección del mismo pitch.
         "anthropic-beta": "extended-cache-ttl-2025-04-11",
       },
-      body: JSON.stringify({
+      body: JSON.stringify(cuerpoPara(PITCH_MODEL, {
         model: PITCH_MODEL,
         max_tokens: 16000,
         stream: true,
         system,
         messages: [{ role: "user", content: "Genera el pitch ahora. Solo el objeto JSON." }],
-      }),
+      })),
       signal: controller.signal,
     });
     if (!res.ok || !res.body) {

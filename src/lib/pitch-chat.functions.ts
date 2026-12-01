@@ -1,7 +1,9 @@
+import { MODELO_DE, cuerpoPara } from "../../supabase/functions/_shared/modelos";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-export const PITCH_CHAT_MODEL = "claude-sonnet-4-5";
+// Mensaje 186: el modelo y cómo se le habla viven en supabase/functions/_shared/modelos.ts.
+export const PITCH_CHAT_MODEL = MODELO_DE.pitch;
 export const PITCH_CHAT_PROMPT_VERSION = "pitch-chat-v2.0.0-criterios";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -192,7 +194,7 @@ ${(section as any).content ?? "(vacío)"}`;
           "Content-Type": "application/json",
           "anthropic-beta": "extended-cache-ttl-2025-04-11",
         },
-        body: JSON.stringify({
+        body: JSON.stringify(cuerpoPara(PITCH_CHAT_MODEL, {
           model: PITCH_CHAT_MODEL,
           max_tokens: 1600,
           system: [
@@ -200,7 +202,7 @@ ${(section as any).content ?? "(vacío)"}`;
             { type: "text", text: extra ? `${variable}\n\n${extra}` : variable },
           ],
           messages: data.messages.map((m) => ({ role: m.role, content: m.content })),
-        }),
+        })),
       });
       if (!res.ok) {
         const txt = await res.text();

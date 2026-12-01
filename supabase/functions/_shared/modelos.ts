@@ -1,20 +1,28 @@
-// EL MODELO DE CADA AGENTE, EN UN SOLO LUGAR (mensaje 184, 30-nov-2026).
+// EL MODELO DE CADA AGENTE, Y CÓMO SE LE HABLA, EN UN SOLO LUGAR.
 //
-// Antes el modelo estaba escrito a mano en cada función. Cambiarlo era tocar
-// varios archivos, y no había forma de probar uno nuevo sin cambiar la app de
-// los vendedores. Ahora:
-//   · MODELO_DE dice qué modelo usa cada agente en la app. Hoy todos usan el
-//     mismo, el de siempre: este mensaje no cambia nada de lo que ven.
-//   · La red de seguridad (y solo ella, con la llave de servicio) puede pedir
-//     otro modelo para una corrida, sin tocar la app. Así se mide antes de
-//     decidir (Emilio, 30-nov: «subir el modelo va a ser muy importante»).
-// Sin imports: funciona en Deno y en Node.
+// Mensaje 184 (30-nov-2026): el modelo de cada agente vive aquí, y la red puede
+// pedir otro para una corrida sin tocar la app.
+//
+// Mensaje 186 (1-dic-2026): claude-sonnet-4-5 se retiró el 30-nov y la app dejó
+// de calificar. Toda la app pasa a claude-sonnet-5-5: la práctica, el Director,
+// la recomendación al manager, el Pitch Builder, el chat del coach y el
+// onboarding. Los modelos nuevos cambiaron cómo se les habla (guía oficial de
+// migración a Sonnet 5.5):
+//   · no aceptan temperature, top_p ni top_k;
+//   · no aceptan forzar la herramienta (tool_choice «tool» o «any»): se pide
+//     en el sistema y tool_choice queda en «auto»;
+//   · no aceptan empezarles la respuesta (prefill);
+//   · piensan antes de contestar por omisión, y ese pensamiento cuenta contra
+//     max_tokens y llega como bloques antes del texto.
+// Todo eso se resuelve aquí (cuerpoPara y textoDe), no en cada llamada: así
+// cada agente sigue pidiendo lo mismo y el modelo se puede cambiar en un lugar.
+// Sin imports: funciona en Deno y en Node (la app también lo importa).
 
-/** El modelo que usa hoy toda la app. */
-export const MODELO_ACTUAL = "claude-sonnet-4-5";
+/** El modelo de toda la app. */
+export const MODELO_ACTUAL = "claude-sonnet-5-5";
 
 /** Los únicos modelos que la red puede pedir. Cualquier otro valor se ignora. */
-export const MODELOS_PERMITIDOS = ["claude-sonnet-4-5", "claude-sonnet-5-5", "claude-opus-5-5"] as const;
+export const MODELOS_PERMITIDOS = ["claude-sonnet-5-5", "claude-opus-5-5"] as const;
 
 /**
  * Los agentes, por lo que hacen:
@@ -22,9 +30,12 @@ export const MODELOS_PERMITIDOS = ["claude-sonnet-4-5", "claude-sonnet-5-5", "cl
  *  · evaluador: la calificación de la práctica;
  *  · revision: el juez, el auditor, la vara, el aviso de alcance y las llamadas cortas;
  *  · director: el que decide cuándo cortar;
- *  · coach_manager: la recomendación para el manager.
+ *  · coach_manager: la recomendación para el manager;
+ *  · pitch: el generador, el chat y el auditor del Pitch Builder;
+ *  · coach_chat: el chat del coach;
+ *  · onboarding: las preguntas del alta de la empresa.
  */
-export type Agente = "conversacion" | "evaluador" | "revision" | "director" | "coach_manager";
+export type Agente = "conversacion" | "evaluador" | "revision" | "director" | "coach_manager" | "pitch" | "coach_chat" | "onboarding";
 
 export const MODELO_DE: Record<Agente, string> = {
   conversacion: MODELO_ACTUAL,
@@ -32,20 +43,57 @@ export const MODELO_DE: Record<Agente, string> = {
   revision: MODELO_ACTUAL,
   director: MODELO_ACTUAL,
   coach_manager: MODELO_ACTUAL,
+  pitch: MODELO_ACTUAL,
+  coach_chat: MODELO_ACTUAL,
+  onboarding: MODELO_ACTUAL,
 };
 
-/**
- * Mensaje 185: los modelos nuevos ya no aceptan «temperature» (la API contesta
- * «`temperature` is deprecated for this model»). La regla vive aquí, junto al
- * modelo, y no en cada llamada: el cuerpo se ajusta al modelo que lo va a recibir.
- */
-export const MODELOS_SIN_TEMPERATURA: readonly string[] = ["claude-sonnet-5-5", "claude-opus-5-5"];
+/** Los modelos con la API nueva (sin temperatura, sin herramienta forzada, sin prefill, piensan por omisión). */
+export const MODELOS_API_NUEVA: readonly string[] = ["claude-sonnet-5-5", "claude-opus-5-5"];
 
-/** El cuerpo de una llamada, ajustado a lo que acepta el modelo. No toca el original. */
+/** Lo que se le agrega a max_tokens en los modelos nuevos: el mismo texto sale en unos 30% más tokens. */
+export const MARGEN_DE_TOKENS = 1.3;
+
+type Sistema = string | { type: string; text: string; [k: string]: unknown }[] | undefined;
+
+/** Agrega una instrucción al final del sistema, sea texto o bloques (sin tocar los bloques cacheados). */
+function conInstruccion(system: Sistema, instruccion: string): Sistema {
+  if (Array.isArray(system)) return [...system, { type: "text", text: instruccion }];
+  if (typeof system === "string" && system.trim()) return `${system}\n\n${instruccion}`;
+  return instruccion;
+}
+
+/**
+ * El cuerpo de una llamada, ajustado a lo que acepta el modelo. No toca el
+ * original. Al modelo de la API vieja le llega igual que siempre.
+ */
 export function cuerpoPara<T extends Record<string, unknown>>(modelo: string, cuerpo: T): T {
-  if (!MODELOS_SIN_TEMPERATURA.includes(modelo) || !("temperature" in cuerpo)) return cuerpo;
-  const { temperature: _quitada, ...resto } = cuerpo;
-  return resto as T;
+  if (!MODELOS_API_NUEVA.includes(modelo)) return cuerpo;
+  const { temperature: _t, top_p: _p, top_k: _k, ...resto } = cuerpo as Record<string, unknown>;
+  const out: Record<string, unknown> = { ...resto };
+  // La herramienta ya no se puede forzar: se pide en el sistema.
+  const tc = out.tool_choice as { type?: string; name?: string } | undefined;
+  if (tc && (tc.type === "tool" || tc.type === "any")) {
+    const herramientas = Array.isArray(out.tools) ? (out.tools as { name?: string }[]) : [];
+    const nombre = tc.type === "tool" ? tc.name : herramientas[0]?.name;
+    out.tool_choice = { type: "auto" };
+    out.system = conInstruccion(out.system as Sistema, `Contesta SIEMPRE llamando a la herramienta «${nombre ?? "la herramienta"}», una sola vez y sin escribir texto aparte.`);
+  }
+  // Sin pensamiento por delante, como trabajaba la app: las respuestas son las
+  // mismas en forma y en tamaño. Se puede probar con pensamiento desde la red.
+  if (out.thinking === undefined) out.thinking = { type: "between_tools" };
+  if (typeof out.max_tokens === "number") out.max_tokens = Math.ceil((out.max_tokens as number) * MARGEN_DE_TOKENS);
+  return out as T;
+}
+
+/** El texto de una respuesta: todos los bloques de texto, en orden (puede venir pensamiento antes). */
+export function textoDe(respuesta: unknown): string {
+  const bloques = (respuesta as { content?: unknown })?.content;
+  if (!Array.isArray(bloques)) return "";
+  return bloques
+    .filter((b: any) => b?.type === "text" && typeof b.text === "string")
+    .map((b: any) => b.text as string)
+    .join("");
 }
 
 /** Lo que pidió la red para una corrida: null = el de la app. */

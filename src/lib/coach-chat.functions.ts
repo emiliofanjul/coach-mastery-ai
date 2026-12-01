@@ -1,3 +1,4 @@
+import { MODELO_DE, cuerpoPara } from "../../supabase/functions/_shared/modelos";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { armarAvance, armarTecnicas } from "@/lib/avance-coach";
@@ -12,7 +13,8 @@ interface ChatPayload {
   sellerId?: string;
 }
 
-export const COACH_MODEL = "claude-sonnet-4-5";
+// Mensaje 186: el modelo y cómo se le habla viven en supabase/functions/_shared/modelos.ts.
+export const COACH_MODEL = MODELO_DE.coach_chat;
 export const COACH_PROMPT_VERSION = "coach-v2.5.0-fuga";
 
 const REGLAS = `═══ CÓMO RESPONDES ═══
@@ -233,7 +235,7 @@ ${ctx.progresoBlock}${data.context ? `\n\nEstá en la pantalla: ${data.context}`
         "Content-Type": "application/json",
         "anthropic-beta": "extended-cache-ttl-2025-04-11",
       },
-      body: JSON.stringify({
+      body: JSON.stringify(cuerpoPara(COACH_MODEL, {
         model: COACH_MODEL,
         max_tokens: 1200,
         system: [
@@ -241,7 +243,7 @@ ${ctx.progresoBlock}${data.context ? `\n\nEstá en la pantalla: ${data.context}`
           { type: "text", text: variable },
         ],
         messages: data.messages.map((m) => ({ role: m.role, content: m.content })),
-      }),
+      })),
     });
 
     if (!res.ok) {
@@ -274,12 +276,12 @@ ${ctx.progresoBlock}${data.context ? `\n\nEstá en la pantalla: ${data.context}`
         const r2 = await fetch("https://api.anthropic.com/v1/messages", {
           method: "POST",
           headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
-          body: JSON.stringify({
+          body: JSON.stringify(cuerpoPara(COACH_MODEL, {
             model: COACH_MODEL,
             max_tokens: 400,
             system: promptReescritura(opcionesTema),
             messages: [{ role: "user", content: `PREGUNTA DEL VENDEDOR:\n${ultima}\n\nBORRADOR:\n${reply}` }],
-          }),
+          })),
         });
         if (r2.ok) {
           const j2: any = await r2.json();

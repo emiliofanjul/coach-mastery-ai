@@ -16,8 +16,8 @@ const archivos = (dir: string): string[] => readdirSync(join(process.cwd(), dir)
 });
 
 describe("el modelo de cada agente, en un solo lugar", () => {
-  it("hoy todos usan el de siempre: este mensaje no cambia la app", () => {
-    expect(MODELO_ACTUAL).toBe("claude-sonnet-4-5");
+  it("todos los agentes usan el mismo modelo (mensaje 186: Sonnet 5.5, porque Sonnet 4.5 se retiró)", () => {
+    expect(MODELO_ACTUAL).toBe("claude-sonnet-5-5");
     expect(Object.values(MODELO_DE).every((m) => m === MODELO_ACTUAL)).toBe(true);
   });
   it("ninguna función escribe un modelo a mano fuera de modelos.ts", () => {

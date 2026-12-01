@@ -17,6 +17,7 @@
  *
  * Modelo: claude-sonnet-4-5 (Anthropic directo, como el resto de Closer).
  */
+import { MODELO_DE, cuerpoPara, textoDe } from "../../supabase/functions/_shared/modelos";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
@@ -26,7 +27,8 @@ import {
   type SeccionRadiografia,
 } from "@/lib/onboarding-questions";
 
-const MODEL = "claude-sonnet-4-5";
+// Mensaje 186: el modelo y cómo se le habla viven en supabase/functions/_shared/modelos.ts.
+const MODEL = MODELO_DE.onboarding;
 const PROMPT_VERSION = "onboarding-company-v3";
 
 type Linea = { pregunta: string; respuesta: string };
@@ -66,16 +68,15 @@ async function llamarClaude(
       "anthropic-version": "2023-06-01",
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
+    // Mensaje 186: los modelos nuevos no aceptan que se les empiece la respuesta
+    // («{»); el sistema ya pide «SOLO el objeto JSON», y abajo se busca el objeto.
+    body: JSON.stringify(cuerpoPara(MODEL, {
       model: MODEL,
       max_tokens: maxTokens,
       temperature: 0.3,
       system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
-      messages: [
-        { role: "user", content: user },
-        { role: "assistant", content: "{" },
-      ],
-    }),
+      messages: [{ role: "user", content: user }],
+    })),
   });
   if (res.status === 429) throw new Error("rate_limit");
   if (res.status === 402) throw new Error("payment_required");
@@ -93,11 +94,11 @@ async function llamarClaude(
     latencyMs: Date.now() - started,
     companyId: companyId ?? null,
   });
-  const text: string = json?.content?.[0]?.text ?? "";
+  const text: string = textoDe(json).trim();
   try {
-    return JSON.parse(`{${text}`) as Record<string, unknown>;
+    return JSON.parse(text) as Record<string, unknown>;
   } catch {
-    const m = `{${text}`.match(/\{[\s\S]*\}/);
+    const m = text.match(/\{[\s\S]*\}/);
     try {
       return m ? (JSON.parse(m[0]) as Record<string, unknown>) : {};
     } catch {

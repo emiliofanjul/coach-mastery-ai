@@ -14,6 +14,7 @@
 // texto. El código descarta las que no aparecen textualmente. Es la misma
 // lección del evaluador: sin evidencia documentada, no hay veredicto.
 
+import { MODELO_DE, cuerpoPara } from "../../supabase/functions/_shared/modelos";
 import { getCriteriosEjecucion } from "@/lib/doctrina.server";
 import {
   PITCH_STEPS_SPEC,
@@ -21,7 +22,8 @@ import {
   buildCriteriosBlock,
 } from "@/lib/pitch-generator.server";
 
-export const PITCH_AUDIT_MODEL = "claude-sonnet-4-5";
+// Mensaje 186: el modelo y cómo se le habla viven en supabase/functions/_shared/modelos.ts.
+export const PITCH_AUDIT_MODEL = MODELO_DE.pitch;
 export const PITCH_AUDIT_PROMPT_VERSION = "pitch-audit-v2.0.0-veredictos";
 
 export type AuditSeverity = "critical" | "major" | "minor" | "normal";
@@ -204,12 +206,12 @@ ${content}`;
       "anthropic-version": "2023-06-01",
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
+    body: JSON.stringify(cuerpoPara(PITCH_AUDIT_MODEL, {
       model: PITCH_AUDIT_MODEL,
       max_tokens: 2000,
       system,
       messages: [{ role: "user", content: user }],
-    }),
+    })),
   });
   if (!res.ok) throw new Error(`audit_model_error: ${(await res.text()).slice(0, 200)}`);
 

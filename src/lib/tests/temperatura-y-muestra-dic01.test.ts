@@ -5,21 +5,19 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cuerpoPara, MODELO_ACTUAL, MODELOS_PERMITIDOS, MODELOS_SIN_TEMPERATURA } from "../../../supabase/functions/_shared/modelos";
+import { cuerpoPara, MODELO_ACTUAL, MODELOS_PERMITIDOS, MODELOS_API_NUEVA } from "../../../supabase/functions/_shared/modelos";
 import { MUESTRA } from "../../routes/red";
 
 const leer = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
 describe("el cuerpo se ajusta al modelo", () => {
-  it("al modelo de la app le sigue llegando temperature 0: la app no cambia", () => {
-    const c = { max_tokens: 10, temperature: 0, system: "x" };
-    expect(cuerpoPara(MODELO_ACTUAL, c)).toEqual(c);
-    expect(MODELOS_SIN_TEMPERATURA).not.toContain(MODELO_ACTUAL);
-  });
   it("a los modelos nuevos no les llega temperature, y todo lo demás sí", () => {
-    for (const m of ["claude-sonnet-5-5", "claude-opus-5-5"]) {
+    for (const m of MODELOS_API_NUEVA) {
       expect(MODELOS_PERMITIDOS).toContain(m);
-      expect(cuerpoPara(m, { max_tokens: 10, temperature: 0, system: "x", tools: [] })).toEqual({ max_tokens: 10, system: "x", tools: [] });
+      const c = cuerpoPara(m, { max_tokens: 10, temperature: 0, system: "x", tools: [] }) as Record<string, unknown>;
+      expect(c.temperature).toBeUndefined();
+      expect(c.system).toBe("x");
+      expect(c.tools).toEqual([]);
     }
   });
   it("no toca el original", () => {
@@ -32,6 +30,7 @@ describe("el cuerpo se ajusta al modelo", () => {
     expect(cv).toContain("body: JSON.stringify({ model: modelo, ...cuerpoPara(modelo, cuerpo) }),");
     expect(cv).toContain("body: JSON.stringify(cuerpoPara(modeloPrincipal, {");
     expect(cv).not.toContain("body: JSON.stringify({ model: modelo, ...cuerpo }),");
+    expect(MODELO_ACTUAL).toBe("claude-sonnet-5-5");
   });
 });
 

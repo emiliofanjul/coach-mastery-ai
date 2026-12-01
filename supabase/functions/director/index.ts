@@ -26,7 +26,7 @@
 import { verificarCritica } from "../_shared/critica.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { quienLlama, respuestaNoAutorizado } from "../_shared/quien_llama.ts";
-import { MODELO_DE } from "../_shared/modelos.ts";
+import { MODELO_DE, cuerpoPara, textoDe } from "../_shared/modelos.ts";
 
 const DIRECTOR_VERSION = "v2.6.0-sonnet";
 // Mensaje 184: el modelo vive en _shared/modelos.ts.
@@ -215,12 +215,13 @@ Responde solo el JSON.`;
         "anthropic-version": "2023-06-01",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
+      // Mensaje 186: el cuerpo se ajusta a lo que acepta el modelo.
+      body: JSON.stringify(cuerpoPara(DIRECTOR_MODEL, {
         model: DIRECTOR_MODEL,
         max_tokens: 160,
         system,
         messages: [{ role: "user", content: user }],
-      }),
+      })),
     });
     const latency_ms = Date.now() - start;
     if (!res.ok) {
@@ -230,7 +231,7 @@ Responde solo el JSON.`;
       return { scope_covered: null, evidence_sufficient: null, falla_critica: null, latency_ms, error: `haiku ${res.status}` };
     }
     const j = await res.json();
-    const text: string = j?.content?.[0]?.text ?? "";
+    const text: string = textoDe(j);
     const it = j?.usage?.input_tokens ?? null;
     const ot = j?.usage?.output_tokens ?? null;
     logLlmCall({

@@ -36,8 +36,8 @@ export const MUESTRA = [
 ] as const;
 
 const MODELOS = [
-  { id: "actual", etiqueta: "El de la app", campos: {} },
-  { id: "sonnet55", etiqueta: "Sonnet 5.5", campos: { modelo: "claude-sonnet-5-5" } },
+  // Mensaje 186: el de la app ya es Sonnet 5.5 (Sonnet 4.5 se retiró el 30-nov).
+  { id: "actual", etiqueta: "El de la app (Sonnet 5.5)", campos: {} },
   { id: "opus55", etiqueta: "Opus 5.5 califica, Sonnet 5.5 revisa", campos: { modelo: "claude-sonnet-5-5", modelo_evaluador: "claude-opus-5-5" } },
 ] as const;
 

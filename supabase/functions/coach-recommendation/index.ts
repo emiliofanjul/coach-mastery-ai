@@ -1,6 +1,6 @@
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
-import { MODELO_DE } from "../_shared/modelos.ts";
+import { MODELO_DE, cuerpoPara, textoDe } from "../_shared/modelos.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -187,7 +187,8 @@ Deno.serve(async (req) => {
         "anthropic-version": "2023-06-01",
         "content-type": "application/json",
       },
-      body: JSON.stringify({
+      // Mensaje 186: el cuerpo se ajusta a lo que acepta el modelo.
+      body: JSON.stringify(cuerpoPara(MODEL, {
         model: MODEL,
         max_tokens: 800,
         system: SYSTEM_PROMPT,
@@ -197,7 +198,7 @@ Deno.serve(async (req) => {
             content: `Datos del vendedor (JSON):\n\n${JSON.stringify(input, null, 2)}\n\nGenera la recomendación en el JSON especificado.`,
           },
         ],
-      }),
+      })),
     });
     const latency = Date.now() - t0;
 
@@ -207,7 +208,7 @@ Deno.serve(async (req) => {
       return jsonResp({ error: "ai_error", status: anthResp.status, body: txt }, 502);
     }
     const anthJson = await anthResp.json();
-    const rawText: string = anthJson?.content?.[0]?.text ?? "";
+    const rawText: string = textoDe(anthJson);
     const inputTokens: number = anthJson?.usage?.input_tokens ?? 0;
     const outputTokens: number = anthJson?.usage?.output_tokens ?? 0;
 

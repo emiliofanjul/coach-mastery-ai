@@ -47,7 +47,7 @@ import { armarEventoDePractica, guardarEventoDePractica, type PracticaGuardada }
 import { idsConcedidos, acusacionesARevisar, entradaJuezConArgumento, clasificarRevision, hayQueReescribir, bloqueRevisionJuez, recordatorioFallaCritica, type RevisionJuez } from "../_shared/replica_revisada.ts";
 import { explicarPorQue } from "../_shared/porque.ts";
 import { bloqueParaEscribir, moldeDelPaso } from "../_shared/guia.ts";
-import { MODELO_ACTUAL, modelosDePrueba, modeloPara, cuerpoPara, SIN_PRUEBA, type ModelosDePrueba } from "../_shared/modelos.ts";
+import { MODELO_ACTUAL, modelosDePrueba, modeloPara, cuerpoPara, textoDe, SIN_PRUEBA, type ModelosDePrueba } from "../_shared/modelos.ts";
 import { PROMPT_ALCANCE, HERRAMIENTA_ALCANCE, hayAlcanceQueRevisar, armarEntradaAlcance, loQuePideElNodo, moldesDesde, alcanceDeRespuesta } from "../_shared/alcance.ts";
 import { calcularSeguimiento, lineasDeSeguimiento, type Intento, type GuionDeNodo } from "../_shared/seguimiento.ts";
 import { PROMPT_FICHA, validarFicha, catalogoDelCerebro, fichaDeRespaldo, fichaDePeticion, bloqueActor, bloqueEvaluador, type FichaCliente } from "../_shared/ficha_cliente.ts";
@@ -580,7 +580,7 @@ async function llamarModelo(apiKey: string, cuerpo: Record<string, unknown>, fas
 /** Llamada corta al modelo: un sistema, un mensaje, texto de vuelta. Para la ficha y la reescritura. */
 async function llamarTexto(apiKey: string, system: string, user: string, maxTokens: number, temperatura: number, fase: string, quien: QuienLlama): Promise<string> {
   const j = await llamarModelo(apiKey, { max_tokens: maxTokens, temperature: temperatura, system, messages: [{ role: "user", content: user }] }, fase, quien);
-  return (j?.content ?? []).filter((b: any) => b?.type === "text").map((b: any) => b.text).join("");
+  return textoDe(j);
 }
 
 /** El auditor contesta con una herramienta: la API entrega los veredictos ya armados. */
@@ -1312,7 +1312,8 @@ async function atender(body: ReqBody): Promise<Response> {
     }
 
     const claudeJson = await claudeRes.json();
-    const text: string = claudeJson?.content?.[0]?.text ?? "";
+    // Mensaje 186: el texto se lee por tipo de bloque (los modelos nuevos pueden mandar pensamiento antes).
+    const text: string = textoDe(claudeJson);
     const inputTokens: number | null = claudeJson?.usage?.input_tokens ?? null;
     const outputTokens: number | null = claudeJson?.usage?.output_tokens ?? null;
     const cachedTokens: number | null = claudeJson?.usage?.cache_read_input_tokens ?? null;
@@ -1880,7 +1881,7 @@ async function atender(body: ReqBody): Promise<Response> {
                 system: [...system, plain(bloqueRevisionJuez(revisionJuez))],
                 messages,
               }, "replica_revisada", quienJuez);
-              const t2: string = j2?.content?.[0]?.text ?? "";
+              const t2: string = textoDe(j2);
               const p2: any = extractJson<any>(t2);
               if (typeof p2?.message === "string" && p2.message.trim()) {
                 parsed = p2;
