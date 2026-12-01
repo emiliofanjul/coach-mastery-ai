@@ -20,6 +20,21 @@ const CONCURRENCIA = 6;
 
 // Mensaje 184: probar otro modelo en la red sin tocar la app. «actual» no manda
 // nada: califica el modelo que usan los vendedores.
+// Mensaje 185: una muestra para comparar modelos sin correr toda la red (cuesta
+// unas cuatro veces menos). Cubre los mundos 1 a 7, los casos perfectos, las
+// fallas graves que más nos han costado y los de la vara. Antes de cambiar de
+// modelo en la app se corre la red completa con el que se escoja.
+export const MUESTRA = [
+  "G01_sce_perfecto", "G02_pitch_prematuro", "G03_disculpa_inicial", "G23_curiosidad_abierta", "G33_intencion_en_voz_alta_no_es_pregunta", "G34_identificarse_no_es_pitch",
+  "P2_1_perfecto", "G66_historia_con_curriculum", "G124_operacion_en_la_historia_breve", "G125_operacion_despues_de_presentarse", "G126_ofrece_despues_del_air", "G127_air_y_pregunta_de_su_negocio", "G128_air_y_como_le_va",
+  "P2_7c_perfecto", "G35_insiste_tras_dos_no", "G38_no_pero_nada_mas_no_es_discutir", "G107_no_que_invita",
+  "P3_1_perfecto", "P3_9_perfecto", "G31_falla_critica_se_explica", "G32_mapeo_con_pregunta_abierta", "G71_opinion_del_precio", "G74_receta_en_diagnostico", "G76_interrogatorio",
+  "P4_1_perfecto", "G53_escalon_sin_motivo", "G55_garantiza", "G58_vacia_las_balas", "G123_precio_con_su_motivo_es_bala",
+  "P5_6_perfecto", "G62_si_o_no_que_invita", "G85_alternativa_asumida", "G92_descuento_de_panico", "G97_discute_la_objecion",
+  "P6_2_perfecto", "G100_sigue_vendiendo", "P7_2_perfecto", "G117_ejemplo_no_ensena_la_falla",
+  "V3_1_2_ejemplo_que_ensena_la_falla_cambia_aperturas_buenas_se_quedan", "V4_4_12_mision_se_juzga_por_su_texto",
+] as const;
+
 const MODELOS = [
   { id: "actual", etiqueta: "El de la app", campos: {} },
   { id: "sonnet55", etiqueta: "Sonnet 5.5", campos: { modelo: "claude-sonnet-5-5" } },
@@ -59,6 +74,8 @@ function RedPage() {
   const [version, setVersion] = useState("");
   const [casos, setCasos] = useState<Caso[]>([]);
   const [mundos, setMundos] = useState<number[]>([]);
+  // Mensaje 185: solo la muestra, en lugar de todos los casos de los mundos escogidos.
+  const [soloMuestra, setSoloMuestra] = useState(false);
   const [corridas, setCorridas] = useState(3);
   const [modelo, setModelo] = useState<(typeof MODELOS)[number]["id"]>("actual");
   const [res, setRes] = useState<Record<string, Resultado[]>>({});
@@ -88,7 +105,10 @@ function RedPage() {
   }, [navigate]);
 
   const mundosDisponibles = useMemo(() => [...new Set(casos.map((c) => c.mundo))].sort(), [casos]);
-  const elegidos = useMemo(() => casos.filter((c) => mundos.includes(c.mundo)), [casos, mundos]);
+  const elegidos = useMemo(
+    () => (soloMuestra ? casos.filter((c) => (MUESTRA as readonly string[]).includes(c.id)) : casos.filter((c) => mundos.includes(c.mundo))),
+    [casos, mundos, soloMuestra],
+  );
 
   async function correr() {
     setEstado("corriendo");
@@ -124,7 +144,9 @@ function RedPage() {
   }
 
   async function copiar() {
-    const texto = armarReporte(version, elegidos, corridas, res, mundos, MODELOS.find((m) => m.id === modelo)?.etiqueta);
+    const mundosDelReporte = soloMuestra ? [...new Set(elegidos.map((c) => c.mundo))].sort((x, y) => x - y) : mundos;
+    const etiqueta = `${MODELOS.find((m) => m.id === modelo)?.etiqueta ?? "el de la app"}${soloMuestra ? " · solo la muestra" : ""}`;
+    const texto = armarReporte(version, elegidos, corridas, res, mundosDelReporte, etiqueta);
     try { await navigator.clipboard.writeText(texto); setAviso("Reporte copiado. Pégalo en la conversación."); }
     catch { setAviso("No pude copiar al portapapeles; selecciona el texto de abajo."); }
   }
@@ -164,6 +186,11 @@ function RedPage() {
             </button>
           ))}
         </div>
+        {/* Mensaje 185: la muestra, para comparar modelos sin correr toda la red. */}
+        <label className="flex items-center gap-2 font-['DM_Sans'] text-sm text-white/70">
+          <input type="checkbox" checked={soloMuestra} disabled={estado === "corriendo"} onChange={(e) => setSoloMuestra(e.target.checked)} />
+          Solo la muestra ({MUESTRA.length} casos de todos los mundos)
+        </label>
         {/* Mensaje 184: con qué modelo califica esta corrida. No cambia la app. */}
         <div className="flex flex-wrap gap-2 items-center font-['DM_Sans'] text-sm">
           <span className="text-white/60">Modelo:</span>

@@ -34,6 +34,20 @@ export const MODELO_DE: Record<Agente, string> = {
   coach_manager: MODELO_ACTUAL,
 };
 
+/**
+ * Mensaje 185: los modelos nuevos ya no aceptan «temperature» (la API contesta
+ * «`temperature` is deprecated for this model»). La regla vive aquí, junto al
+ * modelo, y no en cada llamada: el cuerpo se ajusta al modelo que lo va a recibir.
+ */
+export const MODELOS_SIN_TEMPERATURA: readonly string[] = ["claude-sonnet-5-5", "claude-opus-5-5"];
+
+/** El cuerpo de una llamada, ajustado a lo que acepta el modelo. No toca el original. */
+export function cuerpoPara<T extends Record<string, unknown>>(modelo: string, cuerpo: T): T {
+  if (!MODELOS_SIN_TEMPERATURA.includes(modelo) || !("temperature" in cuerpo)) return cuerpo;
+  const { temperature: _quitada, ...resto } = cuerpo;
+  return resto as T;
+}
+
 /** Lo que pidió la red para una corrida: null = el de la app. */
 export interface ModelosDePrueba {
   evaluador: string | null;

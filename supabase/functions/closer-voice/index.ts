@@ -47,7 +47,7 @@ import { armarEventoDePractica, guardarEventoDePractica, type PracticaGuardada }
 import { idsConcedidos, acusacionesARevisar, entradaJuezConArgumento, clasificarRevision, hayQueReescribir, bloqueRevisionJuez, recordatorioFallaCritica, type RevisionJuez } from "../_shared/replica_revisada.ts";
 import { explicarPorQue } from "../_shared/porque.ts";
 import { bloqueParaEscribir, moldeDelPaso } from "../_shared/guia.ts";
-import { MODELO_ACTUAL, modelosDePrueba, modeloPara, SIN_PRUEBA, type ModelosDePrueba } from "../_shared/modelos.ts";
+import { MODELO_ACTUAL, modelosDePrueba, modeloPara, cuerpoPara, SIN_PRUEBA, type ModelosDePrueba } from "../_shared/modelos.ts";
 import { PROMPT_ALCANCE, HERRAMIENTA_ALCANCE, hayAlcanceQueRevisar, armarEntradaAlcance, loQuePideElNodo, moldesDesde, alcanceDeRespuesta } from "../_shared/alcance.ts";
 import { calcularSeguimiento, lineasDeSeguimiento, type Intento, type GuionDeNodo } from "../_shared/seguimiento.ts";
 import { PROMPT_FICHA, validarFicha, catalogoDelCerebro, fichaDeRespaldo, fichaDePeticion, bloqueActor, bloqueEvaluador, type FichaCliente } from "../_shared/ficha_cliente.ts";
@@ -554,7 +554,8 @@ async function llamarModelo(apiKey: string, cuerpo: Record<string, unknown>, fas
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
-    body: JSON.stringify({ model: modelo, ...cuerpo }),
+    // Mensaje 185: el cuerpo se ajusta a lo que acepta el modelo (los nuevos no aceptan temperature).
+    body: JSON.stringify({ model: modelo, ...cuerpoPara(modelo, cuerpo) }),
   });
   if (!r.ok) throw new Error(`modelo HTTP ${r.status}`);
   const j = await r.json();
@@ -1272,7 +1273,8 @@ async function atender(body: ReqBody): Promise<Response> {
         "anthropic-version": "2023-06-01",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
+      // Mensaje 185: el cuerpo se ajusta a lo que acepta el modelo (los nuevos no aceptan temperature).
+      body: JSON.stringify(cuerpoPara(modeloPrincipal, {
         model: modeloPrincipal,
         // evaluate devuelve analisis_turnos (un bloque por turno): con 1024
         // se truncaba el JSON en prácticas largas, y 4096 seguía quedando corto
@@ -1285,7 +1287,7 @@ async function atender(body: ReqBody): Promise<Response> {
 
         system,
         messages,
-      }),
+      })),
     });
     const claudeLatencyMs = Date.now() - claudeStart;
 
