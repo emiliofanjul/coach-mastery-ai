@@ -79,3 +79,17 @@ describe("cuerpoPara: lo que cambió en la API de los modelos nuevos", () => {
     expect(ob).toContain("return JSON.parse(text) as Record<string, unknown>;");
   });
 });
+
+describe("mensaje 187: cada modelo piensa distinto", () => {
+  it("Sonnet 5.5 sigue sin pensamiento por delante y con el mismo margen", () => {
+    const c = cuerpoPara("claude-sonnet-5-5", { max_tokens: 1000 }) as Record<string, any>;
+    expect(c.thinking).toEqual({ type: "between_tools" });
+    expect(c.max_tokens).toBe(1300);
+  });
+  it("a Opus 5.5 no se le manda between_tools (lo rechaza) y se le da espacio para pensar", () => {
+    const c = cuerpoPara("claude-opus-5-5", { max_tokens: 1000, temperature: 0 }) as Record<string, any>;
+    expect(c.thinking).toBeUndefined();
+    expect(c.temperature).toBeUndefined();
+    expect(c.max_tokens).toBe(1300 + 8000);
+  });
+});

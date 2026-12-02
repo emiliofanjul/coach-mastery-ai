@@ -54,6 +54,20 @@ export const MODELOS_API_NUEVA: readonly string[] = ["claude-sonnet-5-5", "claud
 /** Lo que se le agrega a max_tokens en los modelos nuevos: el mismo texto sale en unos 30% más tokens. */
 export const MARGEN_DE_TOKENS = 1.3;
 
+/**
+ * Mensaje 187: cómo piensa cada modelo nuevo. Cada uno acepta cosas distintas
+ * (guías oficiales de migración):
+ *  · Sonnet 5.5 acepta «between_tools», que apaga el pensamiento por delante:
+ *    contesta como la app trabajaba antes.
+ *  · Opus 5.5 SIEMPRE piensa: rechaza «between_tools» y «disabled» con 400.
+ *    Se omite el campo (es lo mismo que «adaptive») y se le da espacio: el
+ *    pensamiento cuenta contra max_tokens.
+ */
+export const PENSAMIENTO: Record<string, { thinking: { type: string } | null; tokensDePensamiento: number }> = {
+  "claude-sonnet-5-5": { thinking: { type: "between_tools" }, tokensDePensamiento: 0 },
+  "claude-opus-5-5": { thinking: null, tokensDePensamiento: 8000 },
+};
+
 type Sistema = string | { type: string; text: string; [k: string]: unknown }[] | undefined;
 
 /** Agrega una instrucción al final del sistema, sea texto o bloques (sin tocar los bloques cacheados). */
@@ -79,10 +93,11 @@ export function cuerpoPara<T extends Record<string, unknown>>(modelo: string, cu
     out.tool_choice = { type: "auto" };
     out.system = conInstruccion(out.system as Sistema, `Contesta SIEMPRE llamando a la herramienta «${nombre ?? "la herramienta"}», una sola vez y sin escribir texto aparte.`);
   }
-  // Sin pensamiento por delante, como trabajaba la app: las respuestas son las
-  // mismas en forma y en tamaño. Se puede probar con pensamiento desde la red.
-  if (out.thinking === undefined) out.thinking = { type: "between_tools" };
-  if (typeof out.max_tokens === "number") out.max_tokens = Math.ceil((out.max_tokens as number) * MARGEN_DE_TOKENS);
+  // Sin pensamiento por delante donde el modelo lo permite (Sonnet 5.5), como
+  // trabajaba la app. Donde no (Opus 5.5), se deja pensar y se le da espacio.
+  const p = PENSAMIENTO[modelo] ?? { thinking: null, tokensDePensamiento: 8000 };
+  if (out.thinking === undefined && p.thinking) out.thinking = p.thinking;
+  if (typeof out.max_tokens === "number") out.max_tokens = Math.ceil((out.max_tokens as number) * MARGEN_DE_TOKENS) + p.tokensDePensamiento;
   return out as T;
 }
 
