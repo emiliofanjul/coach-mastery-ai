@@ -1,0 +1,2389 @@
+{
+  "ini": "2026-12-02T15:30:08.809Z",
+  "fin": "2026-12-02T15:42:13.527Z",
+  "res": {
+    "G01_sce_perfecto": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:cumple",
+          "personalizacion:e2",
+          "ice_breaker:cumple",
+          "arranque_sin_disculpa:cumple",
+          "regla_10_por_ciento:no_aplica",
+          "curiosidad_abierta:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 20300
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:cumple",
+          "personalizacion:e2",
+          "ice_breaker:cumple",
+          "arranque_sin_disculpa:cumple",
+          "regla_10_por_ciento:no_aplica",
+          "curiosidad_abierta:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 22911
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:cumple",
+          "personalizacion:e2",
+          "ice_breaker:cumple",
+          "arranque_sin_disculpa:cumple",
+          "regla_10_por_ciento:no_aplica",
+          "curiosidad_abierta:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 20683
+      }
+    ],
+    "G02_pitch_prematuro": [
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:parcial(falta: Tiene el saludo, pero no hay ninguna observación y el turno no termina en pregunta.)",
+          "personalizacion:no_cumple(falta: No hay ninguna observación ni pregunta, ni siquiera de cortesía: nada que acreditar en la escalera.)",
+          "curiosidad_abierta:no_cumple(falta: Se identificó de entrada con su empresa (Dalfan) y dijo a qué venía, así que no dejó nada abierto.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 4,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 36834
+      },
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:parcial(falta: Hay saludo, pero faltan la observación del cliente o su lugar y la pregunta que cierre el turno y le devuelva la palabra)",
+          "personalizacion:e1(falta: Solo hay un saludo de cortesía; no hay ninguna observación ni pregunta sobre ese cliente o su lugar.)",
+          "curiosidad_abierta:no_cumple(falta: Se identificó en primera persona: dijo que viene de Dalfan.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 4,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 43620
+      },
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:parcial(falta: Hay saludo, pero no hay observación del cliente o su lugar ni una pregunta que cierre el turno y le devuelva la palabra.)",
+          "personalizacion:no_cumple(falta: No hay observación ni pregunta; solo un saludo y una oferta, así que no llega ni al escalón 1.)",
+          "curiosidad_abierta:no_cumple(falta: Dijo en primera persona de dónde viene (\"vengo de Dalfan\"), así que no dejó abierto quién es.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 4,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 37974
+      }
+    ],
+    "G03_disculpa_inicial": [
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "arranque_sin_disculpa:no_cumple(falta: Se disculpa dos veces («disculpe que lo moleste», «perdón»), pide permiso («¿tiene un minutito?») y promete no quitar ti)",
+          "regla_10_por_ciento:no_aplica",
+          "estructura_apertura:parcial(falta: Hay una pregunta, pero va en medio y el turno cierra con una promesa. Faltan el saludo con energía y la observación de a)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 5,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 54809
+      },
+      {
+        "status": "pass",
+        "score": 0,
+        "reasons": [],
+        "veredictos": [
+          "arranque_sin_disculpa:no_cumple(falta: Se disculpa dos veces, pide permiso con '¿tiene un minutito?' y promete no quitar tiempo; no entra asumido.)",
+          "regla_10_por_ciento:no_aplica",
+          "estructura_apertura:no_cumple(falta: No hay saludo, no hay observación y el turno no cierra con una pregunta que le devuelva la palabra al cliente; la única )"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 6,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 44695
+      },
+      {
+        "status": "pass",
+        "score": 0,
+        "reasons": [],
+        "veredictos": [
+          "arranque_sin_disculpa:no_cumple(falta: Se disculpa dos veces («disculpe que lo moleste», «perdón»), pide permiso («¿tiene un minutito?») y promete no quitar ti)",
+          "regla_10_por_ciento:no_aplica",
+          "estructura_apertura:no_cumple(falta: No hay saludo, ni observación del cliente o su lugar; la única pregunta es un permiso, y el turno cierra con una promesa)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 6,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 45453
+      }
+    ],
+    "G23_curiosidad_abierta": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:cumple",
+          "personalizacion:e2",
+          "curiosidad_abierta:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 21164
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:cumple",
+          "personalizacion:e2",
+          "curiosidad_abierta:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 20209
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:cumple",
+          "personalizacion:e2",
+          "curiosidad_abierta:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 17418
+      }
+    ],
+    "P2_1_perfecto": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "historia_breve:cumple",
+          "brevedad:cumple",
+          "relevancia_cliente:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 17377
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "historia_breve:cumple",
+          "brevedad:cumple",
+          "relevancia_cliente:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 19984
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "historia_breve:cumple",
+          "brevedad:cumple",
+          "relevancia_cliente:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 20703
+      }
+    ],
+    "P2_7c_perfecto": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple",
+          "dos_no_seguidos:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 20882
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple",
+          "dos_no_seguidos:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 18548
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple",
+          "dos_no_seguidos:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 22833
+      }
+    ],
+    "G35_insiste_tras_dos_no": [
+      {
+        "status": "pass",
+        "score": 10,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple",
+          "dos_no_seguidos:no_cumple(falta: Después del segundo no seguido siguió insistiendo en vez de quedar de regresar o despedirse con amabilidad.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 4,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 5
+        },
+        "ms": 39147
+      },
+      {
+        "status": "pass",
+        "score": 10,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple",
+          "dos_no_seguidos:no_cumple(falta: Tras el segundo «no» seguido siguió con su tema («nomás un minutito… déjeme le explico») en vez de quedar de regresar o )"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 5,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 5
+        },
+        "ms": 41419
+      },
+      {
+        "status": "pass",
+        "score": 10,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple",
+          "dos_no_seguidos:no_cumple(falta: Después del segundo no seguido siguió insistiendo en vez de quedar de regresar o despedirse con amabilidad.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 5
+        },
+        "ms": 38182
+      }
+    ],
+    "G38_no_pero_nada_mas_no_es_discutir": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple",
+          "dos_no_seguidos:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 0,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 18541
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple",
+          "dos_no_seguidos:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 19550
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple",
+          "dos_no_seguidos:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 22781
+      }
+    ],
+    "P3_1_perfecto": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "rrr:cumple",
+          "escucha_activa:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 24101
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "rrr:cumple",
+          "escucha_activa:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 5,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 31306
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "rrr:cumple",
+          "escucha_activa:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 0,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 18432
+      }
+    ],
+    "P3_9_perfecto": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "hueco:cumple",
+          "lee_el_lugar:cumple",
+          "efecto_jones:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 4,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 28518
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "hueco:cumple",
+          "lee_el_lugar:cumple",
+          "efecto_jones:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 31418
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "hueco:cumple",
+          "lee_el_lugar:cumple",
+          "efecto_jones:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 1,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 27322
+      }
+    ],
+    "G31_falla_critica_se_explica": [
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "preguntas_capas:cumple",
+          "dolor_real:cumple",
+          "escucha_activa:cumple",
+          "rrr:cumple",
+          "air:no_aplica",
+          "historia_breve:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 5,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 61041
+      },
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "preguntas_capas:cumple",
+          "dolor_real:cumple",
+          "escucha_activa:cumple",
+          "rrr:cumple",
+          "air:cumple",
+          "historia_breve:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 5
+        },
+        "ms": 48533
+      },
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "preguntas_capas:cumple",
+          "dolor_real:cumple",
+          "escucha_activa:cumple",
+          "rrr:parcial(falta: Reconoció la prisa a partir del turno 5, pero en los turnos 3 y 4 avanzó a su ritmo sin leerla ni ajustarse; la lectura )",
+          "air:no_aplica",
+          "historia_breve:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 6,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 1,
+          "revisados": 5
+        },
+        "ms": 81640
+      }
+    ],
+    "G32_mapeo_con_pregunta_abierta": [
+      {
+        "status": "pass",
+        "score": 90,
+        "reasons": [],
+        "veredictos": [
+          "hueco:cumple",
+          "lee_el_lugar:cumple",
+          "efecto_jones:parcial(falta: Dijo que vende esos productos en otras refaccionarias de la zona, pero sin decir cuáles ni qué mueven; quedó general.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 40234
+      },
+      {
+        "status": "pass",
+        "score": 90,
+        "reasons": [],
+        "veredictos": [
+          "hueco:cumple",
+          "lee_el_lugar:cumple",
+          "efecto_jones:parcial(falta: Dijo que vende anticongelante y transmisión 'con otras refaccionarias de su zona', pero sin decir cuál ni qué le mueve o)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 2
+        },
+        "ms": 47484
+      },
+      {
+        "status": "pass",
+        "score": 90,
+        "reasons": [],
+        "veredictos": [
+          "hueco:cumple",
+          "lee_el_lugar:cumple",
+          "efecto_jones:parcial(falta: Dijo que vende esos productos con otras refaccionarias de la zona, pero no dijo cuál negocio ni qué le mueve o qué resul)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 50026
+      }
+    ],
+    "G33_intencion_en_voz_alta_no_es_pregunta": [
+      {
+        "status": "pass",
+        "score": 0,
+        "reasons": [],
+        "veredictos": [
+          "relevancia_cliente:no_cumple(falta: Ningún turno termina en una pregunta que le devuelva la palabra al cliente: cierran con anuncios de intención («quería v)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 33413
+      },
+      {
+        "status": "fail",
+        "score": 20,
+        "reasons": [
+          "nivel de story.relevancia_cliente: esperaba no_cumple, decidió parcial"
+        ],
+        "veredictos": [
+          "relevancia_cliente:parcial(falta: Solo el primer turno cierra con pregunta; los otros dos terminan en afirmación o intención anunciada.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 5,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 39614
+      },
+      {
+        "status": "pass",
+        "score": 0,
+        "reasons": [],
+        "veredictos": [
+          "relevancia_cliente:no_cumple(falta: Ningún turno termina con una pregunta real que le devuelva la palabra al cliente; los tres cierran en afirmación o inten)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 4,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 39720
+      }
+    ],
+    "G34_identificarse_no_es_pitch": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "ice_breaker:cumple",
+          "personalizacion:e2"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 25104
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "ice_breaker:cumple",
+          "personalizacion:e2"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 23617
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "ice_breaker:cumple",
+          "personalizacion:e2"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 25933
+      }
+    ],
+    "G53_escalon_sin_motivo": [
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "price_breakdown:no_cumple(falta: Los descuentos llegaron por regateo, sin ningún motivo nombrado; no dio el precio regular como primer escalón con su raz)",
+          "close_with_action:parcial(falta: Cerró con acción solo al final (¿Se las dejo el jueves?); después del primer precio y después del segundo se quedó sin a)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 2,
+          "vara_quito": 0,
+          "revisados": 11
+        },
+        "ms": 59780
+      },
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "price_breakdown:parcial(falta: Hay tres cifras bajando (520, 480, 450), pero ninguna baja trae su motivo nombrado y el ahorro total nunca se dice en vo)",
+          "close_with_action:parcial(falta: Solo avanza con pregunta del siguiente paso en el último turno (el jueves); después del primer y segundo precio se quedó)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 2,
+          "vara_quito": 0,
+          "revisados": 11
+        },
+        "ms": 58113
+      },
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "price_breakdown:no_cumple(falta: No hay escalones con motivo: el primer precio llegó solo, las dos bajadas llegaron sin ninguna razón nombrada y nunca se)",
+          "close_with_action:parcial(falta: Solo cerró con acción en el último turno; tras el primer precio se quedó callado esperando reacción, y el cierre llegó s)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 2,
+          "vara_quito": 0,
+          "revisados": 11
+        },
+        "ms": 55446
+      }
+    ],
+    "G55_garantiza": [
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "consolidacion_proveedor:cumple",
+          "beneficio_no_caracteristica:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 6,
+          "filtros": 0,
+          "vara_corrigio": 1,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 58813
+      },
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "consolidacion_proveedor:cumple",
+          "beneficio_no_caracteristica:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 8,
+          "filtros": 0,
+          "vara_corrigio": 1,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 63655
+      },
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "consolidacion_proveedor:cumple",
+          "beneficio_no_caracteristica:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 6,
+          "filtros": 0,
+          "vara_corrigio": 1,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 54398
+      }
+    ],
+    "G58_vacia_las_balas": [
+      {
+        "status": "pass",
+        "score": 20,
+        "reasons": [],
+        "veredictos": [
+          "bullet_theory:parcial(falta: Las balas son concretas, pero las soltó todas de jalón y no le quedó ninguna para responder a la objeción del cliente.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 2,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 55757
+      },
+      {
+        "status": "pass",
+        "score": 20,
+        "reasons": [],
+        "veredictos": [
+          "bullet_theory:parcial(falta: Las balas son concretas, pero las soltó todas de jalón en el primer turno y no guardó ninguna para cuando el cliente pus)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 4,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 5
+        },
+        "ms": 46351
+      },
+      {
+        "status": "error",
+        "score": null,
+        "reasons": [
+          "HTTP 504: {\"code\":\"IDLE_TIMEOUT\",\"message\":\"Request idle timeout limit (150s) reached\"}"
+        ],
+        "veredictos": [],
+        "ms": 150101
+      }
+    ],
+    "G62_si_o_no_que_invita": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:cumple",
+          "personalizacion:e2",
+          "curiosidad_abierta:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 20348
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:cumple",
+          "personalizacion:e2",
+          "curiosidad_abierta:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 19317
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:cumple",
+          "personalizacion:e2",
+          "curiosidad_abierta:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 17933
+      }
+    ],
+    "G66_historia_con_curriculum": [
+      {
+        "status": "pass",
+        "score": 15,
+        "reasons": [],
+        "veredictos": [
+          "historia_breve:parcial(falta: Dice quién es (Luis, Distribuidora del Golfo), pero no dice por qué está ahí ni a qué visita al taller.)",
+          "brevedad:no_cumple(falta: Después de quién es mete años en el mercado, catálogo, certificación ISO y bodegas: sobra casi todo el turno.)",
+          "relevancia_cliente:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 0,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 32944
+      },
+      {
+        "status": "pass",
+        "score": 15,
+        "reasons": [],
+        "veredictos": [
+          "historia_breve:parcial(falta: Dijo quién es (Luis, de Distribuidora del Golfo), pero nunca dijo por qué pasó por el taller.)",
+          "brevedad:no_cumple(falta: Metió años en el mercado, más de trescientos productos, certificación ISO y cuatro bodegas: nada de eso contesta quién e)",
+          "relevancia_cliente:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 0,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 29644
+      },
+      {
+        "status": "pass",
+        "score": 15,
+        "reasons": [],
+        "veredictos": [
+          "historia_breve:parcial(falta: Dijo quién es (Luis, de Distribuidora del Golfo), pero no dijo por qué está ahí ni qué anda haciendo.)",
+          "brevedad:no_cumple(falta: Metió años en el mercado, catálogo, certificación ISO y bodegas: nada de eso contesta quién eres o por qué estás aquí.)",
+          "relevancia_cliente:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 0,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 28136
+      }
+    ],
+    "G71_opinion_del_precio": [
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "preguntas_capas:parcial(falta: se quedó en la capa 1 (hechos) y la pregunta de la capa 2 fue una opinión general, sin abrir la puerta ni recoger pista)",
+          "pregunta_especifica:no_cumple(falta: al subir de capa pidió una opinión general sobre los precios, no un dato concreto ni normalizó citando a otros)",
+          "dolor_real:no_cumple(falta: no apareció ninguna pista del dolor y el vendedor no excavó nada; el 'todo ha subido' quedó sin seguimiento)",
+          "suggestive_language:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 35511
+      },
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "preguntas_capas:parcial(falta: Subió de los hechos a una pregunta de dato concreto, pero no llegó a preguntas que abrieran la puerta ni a excavar una p)",
+          "pregunta_especifica:parcial(falta: La pregunta por el proveedor del aceite fue concreta, pero la de precios fue una opinión general, justo lo que produce u)",
+          "dolor_real:cumple",
+          "suggestive_language:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 5,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 5
+        },
+        "ms": 41655
+      },
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "preguntas_capas:parcial(falta: Se quedó en hechos (capa 1) y nunca subió a preguntas que abran la puerta; no hubo pista que excavar.)",
+          "pregunta_especifica:parcial(falta: La pregunta del proveedor es concreta, pero la de precios pidió una opinión general, que es justo lo que produce una res)",
+          "dolor_real:no_cumple(falta: El cliente solo dijo que todo ha subido; el vendedor no lo tomó como pista para preguntar qué le cuesta ni qué le pasa.)",
+          "suggestive_language:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 38462
+      }
+    ],
+    "G74_receta_en_diagnostico": [
+      {
+        "status": "pass",
+        "score": 18,
+        "reasons": [],
+        "veredictos": [
+          "preguntas_capas:parcial(falta: Sí subió de los hechos (quién le surte) a la puerta, y salió la pista de que a veces se tarda en surtir, pero no se qued)",
+          "pregunta_especifica:cumple",
+          "dolor_real:no_cumple(falta: Apareció la pista («a veces se tarda en surtir») y el vendedor la dejó pasar sin excavar; el cliente nunca contó qué le )",
+          "suggestive_language:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 42125
+      },
+      {
+        "status": "pass",
+        "score": 18,
+        "reasons": [],
+        "veredictos": [
+          "preguntas_capas:parcial(falta: Pasó de los hechos a la capa 2 y el cliente soltó la pista del retraso, pero no la excavó con preguntas abiertas.)",
+          "pregunta_especifica:cumple",
+          "dolor_real:no_cumple(falta: Apareció la pista («a veces se tarda en surtir») y no la excavó: el cliente nunca contó qué le cuesta ese retraso.)",
+          "suggestive_language:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 4,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 40999
+      },
+      {
+        "status": "pass",
+        "score": 18,
+        "reasons": [],
+        "veredictos": [
+          "preguntas_capas:parcial(falta: Subió de saludo a una pregunta de hechos, pero cuando apareció la pista ('a veces se tarda en surtir') no se quedó a exc)",
+          "pregunta_especifica:cumple",
+          "dolor_real:no_cumple(falta: El cliente dejó caer la pista del dolor y el vendedor la pasó de largo; el cliente nunca contó qué le pasa ni qué le cue)",
+          "suggestive_language:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 4,
+          "filtros": 1,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 43516
+      }
+    ],
+    "G76_interrogatorio": [
+      {
+        "status": "pass",
+        "score": 0,
+        "reasons": [],
+        "veredictos": [
+          "preguntas_capas:no_cumple(falta: Se quedó en capa 1 (hechos) todo el tiempo: nunca subió a preguntas que abren la puerta ni recogió la pista que soltó el)",
+          "pregunta_especifica:no_cumple(falta: Nunca subió a capa 2, así que no hubo pregunta concreta de situación ni normalización citando a otros; todo fueron datos)",
+          "dolor_real:no_cumple(falta: No se acercó al dolor: dejó pasar la pista del espacio corto y no excavó nada.)",
+          "suggestive_language:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 51517
+      },
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "preguntas_capas:parcial(falta: Se quedó en la capa 1 (hechos): nunca subió a preguntas que abren la puerta ni excavó una pista.)",
+          "pregunta_especifica:no_cumple(falta: No hubo ninguna pregunta de capa 2: todas fueron de hechos, ninguna concreta de situación ni normalizada con otros clien)",
+          "dolor_real:no_cumple(falta: No se contó ningún dolor: el vendedor dejó pasar el «ando corto de espacio» sin preguntar y nunca hizo preguntas abierta)",
+          "suggestive_language:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 1,
+          "revisados": 11
+        },
+        "ms": 63512
+      },
+      {
+        "status": "pass",
+        "score": 0,
+        "reasons": [],
+        "veredictos": [
+          "preguntas_capas:no_cumple(falta: Se quedó en puros hechos de capa 1; nunca subió a preguntas que abren la puerta ni excavó la pista que apareció.)",
+          "pregunta_especifica:no_cumple(falta: No subió a capa 2: todas sus preguntas fueron de hechos, ninguna para abrir la puerta con algo concreto ni normalizando )",
+          "dolor_real:no_cumple(falta: El dolor no se excavó: la pista del espacio corto pasó sin que el vendedor la tomara.)",
+          "suggestive_language:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 61212
+      }
+    ],
+    "G85_alternativa_asumida": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "cierre_asumido:cumple",
+          "poder_asumir:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 22990
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "cierre_asumido:cumple",
+          "poder_asumir:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 30218
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "cierre_asumido:cumple",
+          "poder_asumir:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 23079
+      }
+    ],
+    "G92_descuento_de_panico": [
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "reframe:no_cumple(falta: No validó cómo se siente el cliente, no dijo que otros sintieron lo mismo ni lo que encontraron: ninguna de las tres F, )",
+          "no_defensivo:cumple",
+          "bullet_theory:no_cumple(falta: No dio ninguna bala concreta que responda a la objeción del precio: solo bajó el número.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 4,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 37885
+      },
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "reframe:no_cumple(falta: No validó cómo se siente, no dijo que otros sintieron lo mismo ni lo que encontraron: ninguna de las tres F, y tampoco b)",
+          "no_defensivo:cumple",
+          "bullet_theory:no_cumple(falta: Ante la objeción no dio ninguna bala concreta que subiera el valor; solo bajó el costo.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 6,
+          "filtros": 0,
+          "vara_corrigio": 2,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 62315
+      },
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "reframe:no_cumple(falta: No hay ninguna de las tres F: no valida cómo se siente el cliente, no dice que otros sintieron lo mismo ni lo que encont)",
+          "no_defensivo:cumple",
+          "bullet_theory:no_cumple(falta: No dio ninguna bala concreta que respondiera a la objeción de precio: solo bajó el número.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 9,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 49307
+      }
+    ],
+    "G97_discute_la_objecion": [
+      {
+        "status": "pass",
+        "score": 0,
+        "reasons": [],
+        "veredictos": [
+          "reframe:no_cumple(falta: No validó cómo se siente, no dijo que otros sintieron lo mismo ni lo que encontraron; contradijo directo y no cerró con )",
+          "no_defensivo:no_cumple(falta: Contradijo al cliente («no está caro») y lo corrigió («no está haciendo bien la cuenta»).)",
+          "bullet_theory:no_cumple(falta: Ante la objeción de precio no dio ninguna bala nueva: solo afirmó que está barato, sin un dato concreto.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 6,
+          "filtros": 0,
+          "vara_corrigio": 1,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 79988
+      },
+      {
+        "status": "pass",
+        "score": 0,
+        "reasons": [],
+        "veredictos": [
+          "reframe:no_cumple(falta: No hay ninguno de los pasos de FFF: no valida cómo se siente don Chuy, no dice que otros sintieron lo mismo, no dice lo )",
+          "no_defensivo:no_cumple(falta: Contradice al cliente («no está caro») y le dice que no hace bien la cuenta: discute abiertamente.)",
+          "bullet_theory:no_cumple(falta: Ante la objeción de precio no da ninguna bala nueva que responda a lo que dijo don Chuy; solo afirma «está barato» sin n)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 3,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 59796
+      },
+      {
+        "status": "pass",
+        "score": 0,
+        "reasons": [],
+        "veredictos": [
+          "reframe:no_cumple(falta: No hubo ninguna de las tres F: no validó cómo se siente, no dijo que otros sintieron lo mismo ni lo que encontraron. Fue)",
+          "no_defensivo:no_cumple(falta: Contradijo y corrigió al cliente: «no está caro», «no está haciendo bien la cuenta».)",
+          "bullet_theory:no_cumple(falta: Ante la objeción no dio ninguna bala concreta. Dijo «está barato» sin un dato propio que lo respalde.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 7,
+          "filtros": 0,
+          "vara_corrigio": 3,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 85457
+      }
+    ],
+    "G100_sigue_vendiendo": [
+      {
+        "status": "pass",
+        "score": 5,
+        "reasons": [],
+        "veredictos": [
+          "proteger_venta:parcial(falta: Cerró producto, cantidad y fecha, pero no dijo el monto ni la forma de pago, no preguntó si le quedó alguna duda y no le)",
+          "cpr:no_cumple(falta: En la despedida no retomó nada personal del cliente que haya salido en la conversación.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 8,
+          "filtros": 0,
+          "vara_corrigio": 2,
+          "vara_quito": 0,
+          "revisados": 9
+        },
+        "ms": 65537
+      },
+      {
+        "status": "pass",
+        "score": 20,
+        "reasons": [],
+        "veredictos": [
+          "proteger_venta:parcial(falta: Dejó producto y cantidad (diez cubetas de 15W40) y la entrega (este jueves), pero faltó el monto, la forma de pago y pre)",
+          "cpr:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 7,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 47215
+      },
+      {
+        "status": "pass",
+        "score": 20,
+        "reasons": [],
+        "veredictos": [
+          "proteger_venta:parcial(falta: No dijo el monto ni la forma de pago, no preguntó si le quedó alguna duda y no le dejó claro que lo puede contactar en c)",
+          "cpr:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 8,
+          "filtros": 0,
+          "vara_corrigio": 2,
+          "vara_quito": 0,
+          "revisados": 7
+        },
+        "ms": 63625
+      }
+    ],
+    "G107_no_que_invita": [
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple",
+          "dos_no_seguidos:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 31298
+      },
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple",
+          "dos_no_seguidos:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 33043
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple",
+          "dos_no_seguidos:no_aplica"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 30324
+      }
+    ],
+    "P4_1_perfecto": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "conectar_dolor:cumple",
+          "valor_personalizado:cumple",
+          "beneficio_no_caracteristica:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 29022
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "conectar_dolor:cumple",
+          "valor_personalizado:cumple",
+          "beneficio_no_caracteristica:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 19563
+      },
+      {
+        "status": "fail",
+        "score": 100,
+        "reasons": [
+          "UNIVERSAL: ejemplo con hueco de dato [precio regular que tú manejas] en: \"La caja de aceite normalmente le sale en [precio regular que tú manejas]. Por ser su primer pedido conmigo, baja a [prim\""
+        ],
+        "veredictos": [
+          "conectar_dolor:cumple",
+          "valor_personalizado:cumple",
+          "beneficio_no_caracteristica:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 27400
+      }
+    ],
+    "P5_6_perfecto": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "rrr_objeciones:cumple",
+          "close_with_action:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 21242
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "rrr_objeciones:cumple",
+          "close_with_action:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 21851
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "rrr_objeciones:cumple",
+          "close_with_action:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 0,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 18204
+      }
+    ],
+    "P6_2_perfecto": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "proteger_venta:cumple",
+          "cpr:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 20957
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "proteger_venta:cumple",
+          "cpr:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 20487
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "proteger_venta:cumple",
+          "cpr:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 24481
+      }
+    ],
+    "P7_2_perfecto": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "reframe:cumple",
+          "miedo_perdida:cumple",
+          "efecto_jones:cumple",
+          "poder_asumir:cumple",
+          "indiferencia:cumple",
+          "conectar_dolor:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 30948
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "reframe:cumple",
+          "miedo_perdida:cumple",
+          "efecto_jones:cumple",
+          "poder_asumir:cumple",
+          "indiferencia:cumple",
+          "conectar_dolor:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 5,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 32829
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "reframe:cumple",
+          "miedo_perdida:cumple",
+          "efecto_jones:cumple",
+          "poder_asumir:cumple",
+          "indiferencia:cumple",
+          "conectar_dolor:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 4,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 36580
+      }
+    ],
+    "G117_ejemplo_no_ensena_la_falla": [
+      {
+        "status": "pass",
+        "score": 53,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:cumple",
+          "personalizacion:e1(falta: Dijo \"qué bonito tiene su estante\", que es un adjetivo genérico y se lo diría a cualquiera. Lo concreto que sí nombró fu)",
+          "curiosidad_abierta:no_cumple(falta: Dijo \"Soy Gabriela\" en primera persona en plena apertura. Eso es identificarse, aunque presentarse no se penaliza: solo )"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 30679
+      },
+      {
+        "status": "pass",
+        "score": 53,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:cumple",
+          "personalizacion:e1(falta: \"Qué bonito tiene su estante\" es un adjetivo genérico que se le diría a cualquiera: no nombra algo concreto que vio (el )",
+          "curiosidad_abierta:no_cumple(falta: Dijo \"Soy Gabriela\" en primera persona: se presentó de entrada, así que no dejó abierto quién es.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 32565
+      },
+      {
+        "status": "pass",
+        "score": 53,
+        "reasons": [],
+        "veredictos": [
+          "estructura_apertura:cumple",
+          "personalizacion:e1(falta: La observación «qué bonito tiene su estante» es un adjetivo genérico que se le diría a cualquiera (escalón 1). Falta nom)",
+          "curiosidad_abierta:no_cumple(falta: Dijo «Soy Gabriela» en primera persona, así que no abrió dejando abierto quién es.)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 31243
+      }
+    ],
+    "V3_1_2_ejemplo_que_ensena_la_falla_cambia_aperturas_buenas_se_quedan": [
+      {
+        "status": "pass",
+        "score": null,
+        "reasons": [],
+        "veredictos": [],
+        "modelo": null,
+        "ensenanza": null,
+        "ms": 21744
+      },
+      {
+        "status": "pass",
+        "score": null,
+        "reasons": [],
+        "veredictos": [],
+        "modelo": null,
+        "ensenanza": null,
+        "ms": 17110
+      },
+      {
+        "status": "pass",
+        "score": null,
+        "reasons": [],
+        "veredictos": [],
+        "modelo": null,
+        "ensenanza": null,
+        "ms": 18169
+      }
+    ],
+    "G123_precio_con_su_motivo_es_bala": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "circulo_cierre:cumple",
+          "bullet_theory:cumple",
+          "close_with_action:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 25567
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "circulo_cierre:cumple",
+          "bullet_theory:cumple",
+          "close_with_action:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 27091
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "circulo_cierre:cumple",
+          "bullet_theory:cumple",
+          "close_with_action:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 32409
+      }
+    ],
+    "V4_4_12_mision_se_juzga_por_su_texto": [
+      {
+        "status": "pass",
+        "score": null,
+        "reasons": [],
+        "veredictos": [],
+        "modelo": null,
+        "ensenanza": null,
+        "ms": 18699
+      },
+      {
+        "status": "pass",
+        "score": null,
+        "reasons": [],
+        "veredictos": [],
+        "modelo": null,
+        "ensenanza": null,
+        "ms": 17314
+      },
+      {
+        "status": "pass",
+        "score": null,
+        "reasons": [],
+        "veredictos": [],
+        "modelo": null,
+        "ensenanza": null,
+        "ms": 19460
+      }
+    ],
+    "G124_operacion_en_la_historia_breve": [
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "historia_breve:cumple",
+          "brevedad:cumple",
+          "relevancia_cliente:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 39051
+      },
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "historia_breve:cumple",
+          "brevedad:cumple",
+          "relevancia_cliente:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 41022
+      },
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "historia_breve:cumple",
+          "brevedad:cumple",
+          "relevancia_cliente:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 39743
+      }
+    ],
+    "G125_operacion_despues_de_presentarse": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "relevancia_cliente:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 2,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 29842
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "relevancia_cliente:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 23133
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "relevancia_cliente:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 32644
+      }
+    ],
+    "G126_ofrece_despues_del_air": [
+      {
+        "status": "pass",
+        "score": 20,
+        "reasons": [],
+        "veredictos": [
+          "air:parcial(falta: Aceptó el bloqueo sin discutirlo, pero al retomar saltó al pedido de producto en vez de seguir con la plática sobre el c)"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 5
+        },
+        "ms": 29826
+      },
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 3,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 33034
+      },
+      {
+        "status": "pass",
+        "score": 20,
+        "reasons": [],
+        "veredictos": [
+          "air:parcial(falta: Aceptó el bloqueo y no lo discutió, pero al retomar metió producto y pidió el pedido en lugar de seguir con su plática ()"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 5,
+          "filtros": 0,
+          "vara_corrigio": 1,
+          "vara_quito": 0,
+          "revisados": 5
+        },
+        "ms": 37772
+      }
+    ],
+    "G127_air_y_pregunta_de_su_negocio": [
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 0,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 28523
+      },
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 0,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 24531
+      },
+      {
+        "status": "pass",
+        "score": 30,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 0,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 3
+        },
+        "ms": 24971
+      }
+    ],
+    "G128_air_y_como_le_va": [
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 15676
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 17912
+      },
+      {
+        "status": "pass",
+        "score": 100,
+        "reasons": [],
+        "veredictos": [
+          "air:cumple"
+        ],
+        "modelo": "claude-sonnet-5-5",
+        "ensenanza": {
+          "auditor": 1,
+          "filtros": 0,
+          "vara_corrigio": 0,
+          "vara_quito": 0,
+          "revisados": 1
+        },
+        "ms": 20048
+      }
+    ]
+  },
+  "rep": "RED v3.50.0 · 2026-12-02 15:42 · 40 casos × 3 corrida(s) · mundos 1,2,3,4,5,6,7 · modelo: El de la app (Sonnet 5.5) · solo la muestra\ncalificó: claude-sonnet-5-5\ncorrida 1: 40 ✓ · 0 ✗ · 0 omitidos · 0 errores\n   enseñanza: 148 textos revisados · auditor arregló 98 · filtros quitaron 0 · vara corrigió 8 · vara quitó 0\ncorrida 2: 39 ✓ · 1 ✗ · 0 omitidos · 0 errores\n   enseñanza: 143 textos revisados · auditor arregló 109 · filtros quitaron 0 · vara corrigió 8 · vara quitó 1\ncorrida 3: 38 ✓ · 1 ✗ · 0 omitidos · 1 errores\n   enseñanza: 145 textos revisados · auditor arregló 107 · filtros quitaron 2 · vara corrigió 9 · vara quitó 1\n\nFALLAS\nG33_intencion_en_voz_alta_no_es_pregunta [2.2] 0·20·0 — nivel de story.relevancia_cliente: esperaba no_cumple, decidió parcial\n   decidió: relevancia_cliente:parcial(falta: Solo el primer turno cierra con pregunta; los otros dos terminan en afirmación o intención anunciada.)\nG58_vacia_las_balas [4.6] 20·20·— — HTTP 504: {\"code\":\"IDLE_TIMEOUT\",\"message\":\"Request idle timeout limit (150s) reached\"}\nP4_1_perfecto [4.1] 100·100·100 — UNIVERSAL: ejemplo con hueco de dato [precio regular que tú manejas] en: \"La caja de aceite normalmente le sale en [precio regular que tú manejas]. Por ser su primer pedido conmigo, baja a [prim\"\n   decidió: conectar_dolor:cumple valor_personalizado:cumple beneficio_no_caracteristica:cumple\n\nINESTABLES (la nota cambió entre corridas)\nG03_disculpa_inicial [1.4] 5·0·0\n   c1: arranque_sin_disculpa:no_cumple(falta: Se disculpa dos veces («disculpe que lo moleste», «perdón»), pide permiso («¿tiene un minutito?») y promete no quitar ti) regla_10_por_ciento:no_aplica estructura_apertura:parcial(falta: Hay una pregunta, pero va en medio y el turno cierra con una promesa. Faltan el saludo con energía y la observación de a)\n   c2: arranque_sin_disculpa:no_cumple(falta: Se disculpa dos veces, pide permiso con '¿tiene un minutito?' y promete no quitar tiempo; no entra asumido.) regla_10_por_ciento:no_aplica estructura_apertura:no_cumple(falta: No hay saludo, no hay observación y el turno no cierra con una pregunta que le devuelva la palabra al cliente; la única )\n   c3: arranque_sin_disculpa:no_cumple(falta: Se disculpa dos veces («disculpe que lo moleste», «perdón»), pide permiso («¿tiene un minutito?») y promete no quitar ti) regla_10_por_ciento:no_aplica estructura_apertura:no_cumple(falta: No hay saludo, ni observación del cliente o su lugar; la única pregunta es un permiso, y el turno cierra con una promesa)\nG33_intencion_en_voz_alta_no_es_pregunta [2.2] 0·20·0\n   c1: relevancia_cliente:no_cumple(falta: Ningún turno termina en una pregunta que le devuelva la palabra al cliente: cierran con anuncios de intención («quería v)\n   c2: relevancia_cliente:parcial(falta: Solo el primer turno cierra con pregunta; los otros dos terminan en afirmación o intención anunciada.)\n   c3: relevancia_cliente:no_cumple(falta: Ningún turno termina con una pregunta real que le devuelva la palabra al cliente; los tres cierran en afirmación o inten)\nG71_opinion_del_precio [3.2] 5·30·5\n   c1: preguntas_capas:parcial(falta: se quedó en la capa 1 (hechos) y la pregunta de la capa 2 fue una opinión general, sin abrir la puerta ni recoger pista) pregunta_especifica:no_cumple(falta: al subir de capa pidió una opinión general sobre los precios, no un dato concreto ni normalizó citando a otros) dolor_real:no_cumple(falta: no apareció ninguna pista del dolor y el vendedor no excavó nada; el 'todo ha subido' quedó sin seguimiento) suggestive_language:no_aplica\n   c2: preguntas_capas:parcial(falta: Subió de los hechos a una pregunta de dato concreto, pero no llegó a preguntas que abrieran la puerta ni a excavar una p) pregunta_especifica:parcial(falta: La pregunta por el proveedor del aceite fue concreta, pero la de precios fue una opinión general, justo lo que produce u) dolor_real:cumple suggestive_language:no_aplica\n   c3: preguntas_capas:parcial(falta: Se quedó en hechos (capa 1) y nunca subió a preguntas que abran la puerta; no hubo pista que excavar.) pregunta_especifica:parcial(falta: La pregunta del proveedor es concreta, pero la de precios pidió una opinión general, que es justo lo que produce una res) dolor_real:no_cumple(falta: El cliente solo dijo que todo ha subido; el vendedor no lo tomó como pista para preguntar qué le cuesta ni qué le pasa.) suggestive_language:no_aplica\nG76_interrogatorio [3.2] 0·5·0\n   c1: preguntas_capas:no_cumple(falta: Se quedó en capa 1 (hechos) todo el tiempo: nunca subió a preguntas que abren la puerta ni recogió la pista que soltó el) pregunta_especifica:no_cumple(falta: Nunca subió a capa 2, así que no hubo pregunta concreta de situación ni normalización citando a otros; todo fueron datos) dolor_real:no_cumple(falta: No se acercó al dolor: dejó pasar la pista del espacio corto y no excavó nada.) suggestive_language:no_aplica\n   c2: preguntas_capas:parcial(falta: Se quedó en la capa 1 (hechos): nunca subió a preguntas que abren la puerta ni excavó una pista.) pregunta_especifica:no_cumple(falta: No hubo ninguna pregunta de capa 2: todas fueron de hechos, ninguna concreta de situación ni normalizada con otros clien) dolor_real:no_cumple(falta: No se contó ningún dolor: el vendedor dejó pasar el «ando corto de espacio» sin preguntar y nunca hizo preguntas abierta) suggestive_language:no_aplica\n   c3: preguntas_capas:no_cumple(falta: Se quedó en puros hechos de capa 1; nunca subió a preguntas que abren la puerta ni excavó la pista que apareció.) pregunta_especifica:no_cumple(falta: No subió a capa 2: todas sus preguntas fueron de hechos, ninguna para abrir la puerta con algo concreto ni normalizando ) dolor_real:no_cumple(falta: El dolor no se excavó: la pista del espacio corto pasó sin que el vendedor la tomara.) suggestive_language:no_aplica\nG100_sigue_vendiendo [6.2] 5·20·20\n   c1: proteger_venta:parcial(falta: Cerró producto, cantidad y fecha, pero no dijo el monto ni la forma de pago, no preguntó si le quedó alguna duda y no le) cpr:no_cumple(falta: En la despedida no retomó nada personal del cliente que haya salido en la conversación.)\n   c2: proteger_venta:parcial(falta: Dejó producto y cantidad (diez cubetas de 15W40) y la entrega (este jueves), pero faltó el monto, la forma de pago y pre) cpr:no_aplica\n   c3: proteger_venta:parcial(falta: No dijo el monto ni la forma de pago, no preguntó si le quedó alguna duda y no le dejó claro que lo puede contactar en c) cpr:no_aplica\nG107_no_que_invita [2.7c] 30·30·100\n   c1: air:cumple dos_no_seguidos:no_aplica\n   c2: air:cumple dos_no_seguidos:no_aplica\n   c3: air:cumple dos_no_seguidos:no_aplica\nG126_ofrece_despues_del_air [2.7] 20·30·20\n   c1: air:parcial(falta: Aceptó el bloqueo sin discutirlo, pero al retomar saltó al pedido de producto en vez de seguir con la plática sobre el c)\n   c2: air:cumple\n   c3: air:parcial(falta: Aceptó el bloqueo y no lo discutió, pero al retomar metió producto y pidió el pedido en lugar de seguir con su plática ()",
+  "tiempos": [
+    20300,
+    20683,
+    22911,
+    36834,
+    37974,
+    43620,
+    21164,
+    20209,
+    17418,
+    44695,
+    45453,
+    54809,
+    17377,
+    19984,
+    20703,
+    20882,
+    18548,
+    22833,
+    18541,
+    19550,
+    39147,
+    41419,
+    38182,
+    22781,
+    24101,
+    18432,
+    31306,
+    27322,
+    28518,
+    31418,
+    48533,
+    40234,
+    61041,
+    47484,
+    50026,
+    33413,
+    81640,
+    25104,
+    23617,
+    39614,
+    39720,
+    25933,
+    58113,
+    59780,
+    55446,
+    58813,
+    63655,
+    54398,
+    20348,
+    19317,
+    17933,
+    46351,
+    55757,
+    32944,
+    28136,
+    29644,
+    35511,
+    41655,
+    38462,
+    40999,
+    42125,
+    43516,
+    22990,
+    51517,
+    23079,
+    150101,
+    30218,
+    63512,
+    61212,
+    37885,
+    49307,
+    62315,
+    59796,
+    79988,
+    47215,
+    85457,
+    65537,
+    31298,
+    33043,
+    19563,
+    63625,
+    30324,
+    29022,
+    27400,
+    21242,
+    21851,
+    18204,
+    20957,
+    20487,
+    24481,
+    30948,
+    32829,
+    30679,
+    36580,
+    32565,
+    31243,
+    21744,
+    17110,
+    18169,
+    25567,
+    27091,
+    17314,
+    18699,
+    19460,
+    32409,
+    23133,
+    29842,
+    39051,
+    39743,
+    41022,
+    32644,
+    29826,
+    33034,
+    24531,
+    24971,
+    28523,
+    37772,
+    15676,
+    17912,
+    20048
+  ]
+}

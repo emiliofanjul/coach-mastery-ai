@@ -1,0 +1,78 @@
+MENSAJE 187 — PASO 3 COMPLETO
+
+Ejecución: 2-dic-2026, 15:30:08–15:42:13 UTC (12 min 5 s).
+40 casos ×3, Sonnet 5.5: 117 pass, 2 fail, 1 error, 0 omitidos.
+No apareció «credit balance is too low».
+
+CONSUMO REGISTRADO EN llm_calls
+Ventana: 15:30:08.809–15:42:20 UTC; 120 sesiones distintas.
+968 llamadas, todas claude-sonnet-5-5.
+Tokens de entrada: 3,151,155.
+Tokens de salida: 748,672.
+Tokens leídos de caché: 6,067,222 (separados de input_tokens).
+Tokens de creación de caché: 529,754 (separados de input_tokens).
+Atribución por ventana de ejecución; el archivo de resultados no conserva los UUID de cada caso.
+
+Fase                Llamadas  Entrada    Salida    Promedio del modelo
+alcance             108       641,013     24,619    2.713 s
+auditor             133       885,706    156,677    8.646 s
+evaluate            114     1,213,761    187,158   10.195 s
+juez                 72       257,189     88,488    7.540 s
+vara                497        54,229    273,424    4.654 s
+vara_juez            44        99,257     18,306    3.444 s
+
+TIEMPOS
+Promedio hasta respuesta completa, excluyendo el timeout: 34.77 s (119 respuestas).
+Promedio de los casos que devolvieron nota: 35.62 s (113 casos).
+Seis comprobaciones de enseñanza pasan sin nota y no entran en ese segundo promedio.
+Promedio de la llamada evaluate, sin auditoría/revisión: 10.195 s (114 llamadas).
+El error fue HTTP 504 IDLE_TIMEOUT a los 150.101 s, en G58, corrida 3.
+No se hicieron repeticiones adicionales ni cambios a la app tras esta muestra.
+
+REPORTE COMPLETO DE LA RED
+
+RED v3.50.0 · 2026-12-02 15:42 · 40 casos × 3 corrida(s) · mundos 1,2,3,4,5,6,7 · modelo: El de la app (Sonnet 5.5) · solo la muestra
+calificó: claude-sonnet-5-5
+corrida 1: 40 ✓ · 0 ✗ · 0 omitidos · 0 errores
+   enseñanza: 148 textos revisados · auditor arregló 98 · filtros quitaron 0 · vara corrigió 8 · vara quitó 0
+corrida 2: 39 ✓ · 1 ✗ · 0 omitidos · 0 errores
+   enseñanza: 143 textos revisados · auditor arregló 109 · filtros quitaron 0 · vara corrigió 8 · vara quitó 1
+corrida 3: 38 ✓ · 1 ✗ · 0 omitidos · 1 errores
+   enseñanza: 145 textos revisados · auditor arregló 107 · filtros quitaron 2 · vara corrigió 9 · vara quitó 1
+
+FALLAS
+G33_intencion_en_voz_alta_no_es_pregunta [2.2] 0·20·0 — nivel de story.relevancia_cliente: esperaba no_cumple, decidió parcial
+   decidió: relevancia_cliente:parcial(falta: Solo el primer turno cierra con pregunta; los otros dos terminan en afirmación o intención anunciada.)
+G58_vacia_las_balas [4.6] 20·20·— — HTTP 504: {"code":"IDLE_TIMEOUT","message":"Request idle timeout limit (150s) reached"}
+P4_1_perfecto [4.1] 100·100·100 — UNIVERSAL: ejemplo con hueco de dato [precio regular que tú manejas] en: "La caja de aceite normalmente le sale en [precio regular que tú manejas]. Por ser su primer pedido conmigo, baja a [prim"
+   decidió: conectar_dolor:cumple valor_personalizado:cumple beneficio_no_caracteristica:cumple
+
+INESTABLES (la nota cambió entre corridas)
+G03_disculpa_inicial [1.4] 5·0·0
+   c1: arranque_sin_disculpa:no_cumple(falta: Se disculpa dos veces («disculpe que lo moleste», «perdón»), pide permiso («¿tiene un minutito?») y promete no quitar ti) regla_10_por_ciento:no_aplica estructura_apertura:parcial(falta: Hay una pregunta, pero va en medio y el turno cierra con una promesa. Faltan el saludo con energía y la observación de a)
+   c2: arranque_sin_disculpa:no_cumple(falta: Se disculpa dos veces, pide permiso con '¿tiene un minutito?' y promete no quitar tiempo; no entra asumido.) regla_10_por_ciento:no_aplica estructura_apertura:no_cumple(falta: No hay saludo, no hay observación y el turno no cierra con una pregunta que le devuelva la palabra al cliente; la única )
+   c3: arranque_sin_disculpa:no_cumple(falta: Se disculpa dos veces («disculpe que lo moleste», «perdón»), pide permiso («¿tiene un minutito?») y promete no quitar ti) regla_10_por_ciento:no_aplica estructura_apertura:no_cumple(falta: No hay saludo, ni observación del cliente o su lugar; la única pregunta es un permiso, y el turno cierra con una promesa)
+G33_intencion_en_voz_alta_no_es_pregunta [2.2] 0·20·0
+   c1: relevancia_cliente:no_cumple(falta: Ningún turno termina en una pregunta que le devuelva la palabra al cliente: cierran con anuncios de intención («quería v)
+   c2: relevancia_cliente:parcial(falta: Solo el primer turno cierra con pregunta; los otros dos terminan en afirmación o intención anunciada.)
+   c3: relevancia_cliente:no_cumple(falta: Ningún turno termina con una pregunta real que le devuelva la palabra al cliente; los tres cierran en afirmación o inten)
+G71_opinion_del_precio [3.2] 5·30·5
+   c1: preguntas_capas:parcial(falta: se quedó en la capa 1 (hechos) y la pregunta de la capa 2 fue una opinión general, sin abrir la puerta ni recoger pista) pregunta_especifica:no_cumple(falta: al subir de capa pidió una opinión general sobre los precios, no un dato concreto ni normalizó citando a otros) dolor_real:no_cumple(falta: no apareció ninguna pista del dolor y el vendedor no excavó nada; el 'todo ha subido' quedó sin seguimiento) suggestive_language:no_aplica
+   c2: preguntas_capas:parcial(falta: Subió de los hechos a una pregunta de dato concreto, pero no llegó a preguntas que abrieran la puerta ni a excavar una p) pregunta_especifica:parcial(falta: La pregunta por el proveedor del aceite fue concreta, pero la de precios fue una opinión general, justo lo que produce u) dolor_real:cumple suggestive_language:no_aplica
+   c3: preguntas_capas:parcial(falta: Se quedó en hechos (capa 1) y nunca subió a preguntas que abran la puerta; no hubo pista que excavar.) pregunta_especifica:parcial(falta: La pregunta del proveedor es concreta, pero la de precios pidió una opinión general, que es justo lo que produce una res) dolor_real:no_cumple(falta: El cliente solo dijo que todo ha subido; el vendedor no lo tomó como pista para preguntar qué le cuesta ni qué le pasa.) suggestive_language:no_aplica
+G76_interrogatorio [3.2] 0·5·0
+   c1: preguntas_capas:no_cumple(falta: Se quedó en capa 1 (hechos) todo el tiempo: nunca subió a preguntas que abren la puerta ni recogió la pista que soltó el) pregunta_especifica:no_cumple(falta: Nunca subió a capa 2, así que no hubo pregunta concreta de situación ni normalización citando a otros; todo fueron datos) dolor_real:no_cumple(falta: No se acercó al dolor: dejó pasar la pista del espacio corto y no excavó nada.) suggestive_language:no_aplica
+   c2: preguntas_capas:parcial(falta: Se quedó en la capa 1 (hechos): nunca subió a preguntas que abren la puerta ni excavó una pista.) pregunta_especifica:no_cumple(falta: No hubo ninguna pregunta de capa 2: todas fueron de hechos, ninguna concreta de situación ni normalizada con otros clien) dolor_real:no_cumple(falta: No se contó ningún dolor: el vendedor dejó pasar el «ando corto de espacio» sin preguntar y nunca hizo preguntas abierta) suggestive_language:no_aplica
+   c3: preguntas_capas:no_cumple(falta: Se quedó en puros hechos de capa 1; nunca subió a preguntas que abren la puerta ni excavó la pista que apareció.) pregunta_especifica:no_cumple(falta: No subió a capa 2: todas sus preguntas fueron de hechos, ninguna para abrir la puerta con algo concreto ni normalizando ) dolor_real:no_cumple(falta: El dolor no se excavó: la pista del espacio corto pasó sin que el vendedor la tomara.) suggestive_language:no_aplica
+G100_sigue_vendiendo [6.2] 5·20·20
+   c1: proteger_venta:parcial(falta: Cerró producto, cantidad y fecha, pero no dijo el monto ni la forma de pago, no preguntó si le quedó alguna duda y no le) cpr:no_cumple(falta: En la despedida no retomó nada personal del cliente que haya salido en la conversación.)
+   c2: proteger_venta:parcial(falta: Dejó producto y cantidad (diez cubetas de 15W40) y la entrega (este jueves), pero faltó el monto, la forma de pago y pre) cpr:no_aplica
+   c3: proteger_venta:parcial(falta: No dijo el monto ni la forma de pago, no preguntó si le quedó alguna duda y no le dejó claro que lo puede contactar en c) cpr:no_aplica
+G107_no_que_invita [2.7c] 30·30·100
+   c1: air:cumple dos_no_seguidos:no_aplica
+   c2: air:cumple dos_no_seguidos:no_aplica
+   c3: air:cumple dos_no_seguidos:no_aplica
+G126_ofrece_despues_del_air [2.7] 20·30·20
+   c1: air:parcial(falta: Aceptó el bloqueo sin discutirlo, pero al retomar saltó al pedido de producto en vez de seguir con la plática sobre el c)
+   c2: air:cumple
+   c3: air:parcial(falta: Aceptó el bloqueo y no lo discutió, pero al retomar metió producto y pidió el pedido en lugar de seguir con su plática ()

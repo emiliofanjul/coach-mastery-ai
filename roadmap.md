@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Mensaje 187: muestra v3.50.0, 40 casos ×3 con Sonnet 5.5 terminada: 117 pass, 2 fail, 1 timeout; informe completo y consumo entregados, sin error de saldo ni nuevas modificaciones a la app.
+
 - [x] Mensaje 181: paso 0 exacto, 1336 pruebas/108 archivos, siete MD5, prueba nueva ausente y guiones 2.0.4/1.0.5; cuatro entregas exactas.
 - [x] Mensaje 181: dos archivos exactos, instalador una vez («Listo: 9 archivos»), tres SQL conservados; 1345/109 y compilación automática OK.
 - [x] Mensaje 181: SQL aplicado tal cual, versiones/5 y 6 fallas/MD5 exactos; solo closer-voice y harness-runner desplegados; publicación solicitada.
