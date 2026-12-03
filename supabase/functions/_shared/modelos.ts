@@ -9,8 +9,10 @@
 // onboarding. Los modelos nuevos cambiaron cómo se les habla (guía oficial de
 // migración a Sonnet 5.5):
 //   · no aceptan temperature, top_p ni top_k;
-//   · no aceptan forzar la herramienta (tool_choice «tool» o «any»): se pide
-//     en el sistema y tool_choice queda en «auto»;
+//   · no aceptan forzar la herramienta (tool_choice «tool» o «any»). Mensaje
+//     190: donde se forzaba una sola herramienta, ahora se pide su objeto como
+//     salida estructurada (output_config.format), que el modelo no puede
+//     saltarse; se lee con entradaDeHerramienta;
 //   · no aceptan empezarles la respuesta (prefill);
 //   · piensan antes de contestar por omisión, y ese pensamiento cuenta contra
 //     max_tokens y llega como bloques antes del texto.
@@ -85,13 +87,27 @@ export function cuerpoPara<T extends Record<string, unknown>>(modelo: string, cu
   if (!MODELOS_API_NUEVA.includes(modelo)) return cuerpo;
   const { temperature: _t, top_p: _p, top_k: _k, ...resto } = cuerpo as Record<string, unknown>;
   const out: Record<string, unknown> = { ...resto };
-  // La herramienta ya no se puede forzar: se pide en el sistema.
+  // La herramienta ya no se puede forzar.
   const tc = out.tool_choice as { type?: string; name?: string } | undefined;
   if (tc && (tc.type === "tool" || tc.type === "any")) {
-    const herramientas = Array.isArray(out.tools) ? (out.tools as { name?: string }[]) : [];
+    const herramientas = Array.isArray(out.tools) ? (out.tools as { name?: string; input_schema?: unknown }[]) : [];
     const nombre = tc.type === "tool" ? tc.name : herramientas[0]?.name;
-    out.tool_choice = { type: "auto" };
-    out.system = conInstruccion(out.system as Sistema, `Contesta SIEMPRE llamando a la herramienta «${nombre ?? "la herramienta"}», una sola vez y sin escribir texto aparte.`);
+    const unica = herramientas.length === 1 && herramientas[0]?.name === nombre ? herramientas[0] : null;
+    if (unica && unica.input_schema && typeof unica.input_schema === "object") {
+      // Mensaje 190: pedírsela en el sistema no bastaba. En las muestras del
+      // 188 y del 189 el juez a veces contestó sin la herramienta, dos veces
+      // seguidas, y la calificación se quedó sin juez. Ahora la respuesta ES el
+      // objeto de la herramienta, como salida estructurada: el modelo solo
+      // puede escribir algo que cumpla su esquema.
+      delete out.tools;
+      delete out.tool_choice;
+      const previo = out.output_config && typeof out.output_config === "object" ? (out.output_config as Record<string, unknown>) : {};
+      out.output_config = { ...previo, format: { type: "json_schema", schema: esquemaEstricto(unica.input_schema) } };
+      out.system = conInstruccion(out.system as Sistema, `En esta llamada no hay herramientas: tu respuesta es el objeto JSON que le pasarías a «${nombre}», y nada más.`);
+    } else {
+      out.tool_choice = { type: "auto" };
+      out.system = conInstruccion(out.system as Sistema, `Contesta SIEMPRE llamando a la herramienta «${nombre ?? "la herramienta"}», una sola vez y sin escribir texto aparte.`);
+    }
   }
   // Sin pensamiento por delante donde el modelo lo permite (Sonnet 5.5), como
   // trabajaba la app. Donde no (Opus 5.5), se deja pensar y se le da espacio.
@@ -109,6 +125,59 @@ export function textoDe(respuesta: unknown): string {
     .filter((b: any) => b?.type === "text" && typeof b.text === "string")
     .map((b: any) => b.text as string)
     .join("");
+}
+
+/**
+ * Mensaje 190: lo que la salida estructurada no acepta (guía oficial: «JSON
+ * Schema limitations»). Si un esquema lo trae, la API contesta 400.
+ */
+const NO_ACEPTA = new Set(["minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minLength", "maxLength", "maxItems", "not"]);
+
+/**
+ * El esquema de una herramienta, como lo acepta la salida estructurada: todo
+ * objeto con additionalProperties false, sin límites de números ni de largo
+ * (esos los sigue revisando el código que lee la respuesta), y oneOf como anyOf.
+ * No toca el original.
+ */
+export function esquemaEstricto(esquema: unknown): unknown {
+  if (Array.isArray(esquema)) return esquema.map(esquemaEstricto);
+  if (!esquema || typeof esquema !== "object") return esquema;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(esquema as Record<string, unknown>)) {
+    if (NO_ACEPTA.has(k)) continue;
+    if (k === "minItems" && typeof v === "number" && v > 1) continue;
+    if (k === "properties" && v && typeof v === "object" && !Array.isArray(v)) {
+      out.properties = Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([nombre, e]) => [nombre, esquemaEstricto(e)]));
+      continue;
+    }
+    out[k === "oneOf" ? "anyOf" : k] = esquemaEstricto(v);
+  }
+  if (out.type === "object" || out.properties !== undefined) out.additionalProperties = false;
+  return out;
+}
+
+/**
+ * Mensaje 190: lo que el modelo le pasó a una herramienta. Llega como bloque de
+ * herramienta (modelos viejos, o una llamada que no se forzó) o como el objeto
+ * JSON del texto (la salida estructurada de cuerpoPara). null si no hay objeto:
+ * por ejemplo, si se negó o se cortó por max_tokens.
+ */
+export function entradaDeHerramienta(respuesta: unknown, nombre: string): Record<string, any> | null {
+  const bloques = (respuesta as { content?: unknown })?.content;
+  if (Array.isArray(bloques)) {
+    const uso = bloques.find((b: any) => b?.type === "tool_use" && b?.name === nombre) as { input?: unknown } | undefined;
+    if (uso && uso.input && typeof uso.input === "object" && !Array.isArray(uso.input)) return uso.input as Record<string, any>;
+  }
+  const t = textoDe(respuesta).replace(/```json|```/g, "");
+  const i = t.indexOf("{");
+  const j = t.lastIndexOf("}");
+  if (i < 0 || j <= i) return null;
+  try {
+    const o = JSON.parse(t.slice(i, j + 1));
+    return o && typeof o === "object" && !Array.isArray(o) ? (o as Record<string, any>) : null;
+  } catch (_e) {
+    return null;
+  }
 }
 
 /** Lo que pidió la red para una corrida: null = el de la app. */

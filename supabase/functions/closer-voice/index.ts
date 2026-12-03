@@ -558,7 +558,7 @@ async function llamarModelo(apiKey: string, cuerpo: Record<string, unknown>, fas
     // Mensaje 185: el cuerpo se ajusta a lo que acepta el modelo (los nuevos no aceptan temperature).
     body: JSON.stringify({ model: modelo, ...cuerpoPara(modelo, cuerpo) }),
   });
-  if (!r.ok) throw new Error(`modelo HTTP ${r.status}`);
+  if (!r.ok) throw new Error(`modelo HTTP ${r.status}: ${(await r.text().catch(() => "")).slice(0, 300)}`);
   const j = await r.json();
   const u = j?.usage ?? {};
   // Mensaje 130: una respuesta cortada por el tope de tokens ya no pasa en silencio.
@@ -575,6 +575,9 @@ async function llamarModelo(apiKey: string, cuerpo: Record<string, unknown>, fas
     company_id: quien.company_id ?? null,
     seller_id: quien.seller_id ?? null,
   }));
+  // Mensaje 190: el motivo de un error de la API (arriba) y una negativa quedan en el registro; con
+  // salida estructurada, lo único que deja una respuesta sin su objeto es negarse o cortarse.
+  if (j?.stop_reason === "refusal") console.warn("[closer-voice] el modelo se negó a contestar", { fase, session_id: quien.session_id ?? null });
   return j;
 }
 

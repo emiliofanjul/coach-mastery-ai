@@ -50,16 +50,22 @@ describe("cuerpoPara: lo que cambió en la API de los modelos nuevos", () => {
     expect(c.top_p).toBeUndefined();
     expect(c.top_k).toBeUndefined();
   });
-  it("la herramienta ya no se fuerza: se pide en el sistema, en texto o en bloques (sin tocar los cacheados)", () => {
+  it("la herramienta ya no se fuerza: una sola herramienta forzada pasa a salida estructurada (mensaje 190), sin tocar los cacheados", () => {
     const tools = [{ name: "veredictos", input_schema: {} }];
     const a = cuerpoPara(MODELO_ACTUAL, { system: "Eres el juez.", tools, tool_choice: { type: "tool", name: "veredictos" } }) as Record<string, any>;
-    expect(a.tool_choice).toEqual({ type: "auto" });
-    expect(a.system).toBe("Eres el juez.\n\nContesta SIEMPRE llamando a la herramienta «veredictos», una sola vez y sin escribir texto aparte.");
+    expect(a.tool_choice).toBeUndefined();
+    expect(a.tools).toBeUndefined();
+    expect(a.output_config.format.type).toBe("json_schema");
+    expect(a.system).toBe("Eres el juez.\n\nEn esta llamada no hay herramientas: tu respuesta es el objeto JSON que le pasarías a «veredictos», y nada más.");
     const bloques = [{ type: "text", text: "fijo", cache_control: { type: "ephemeral" } }];
     const b = cuerpoPara(MODELO_ACTUAL, { system: bloques, tools, tool_choice: { type: "any" } }) as Record<string, any>;
     expect(b.system[0]).toEqual(bloques[0]);
     expect(b.system[1].text).toContain("«veredictos»");
     expect(cuerpoPara(MODELO_ACTUAL, { tools, tool_choice: { type: "auto" } }).tool_choice).toEqual({ type: "auto" });
+    // Con varias herramientas no hay una sola salida: se pide en el sistema, como en el 186.
+    const dos = cuerpoPara(MODELO_ACTUAL, { system: "S", tools: [...tools, { name: "otra", input_schema: {} }], tool_choice: { type: "tool", name: "veredictos" } }) as Record<string, any>;
+    expect(dos.tool_choice).toEqual({ type: "auto" });
+    expect(dos.system).toContain("Contesta SIEMPRE llamando a la herramienta «veredictos»");
   });
   it("sin pensamiento por delante, salvo que se pida, y con margen de tokens", () => {
     const c = cuerpoPara(MODELO_ACTUAL, { max_tokens: 1000 }) as Record<string, any>;

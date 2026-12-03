@@ -1,4 +1,5 @@
 import { LARGO_REGLA } from "./regla_completa.ts";
+import { entradaDeHerramienta } from "./modelos.ts";
 
 // EL JUEZ DE LAS PRUEBAS (mensaje 95, 16-oct-2026).
 //
@@ -158,11 +159,9 @@ export function armarEntradaJuez(acusaciones: Acusacion[], conversacion: { role?
   });
 }
 
-/** Saca los juicios de la respuesta de la API (herramienta forzada). */
+/** Saca los juicios de la respuesta de la API (mensaje 190: salida estructurada, o la herramienta). */
 export function juiciosDeRespuesta(respuesta: any): Juicio[] | null {
-  const bloques = Array.isArray(respuesta?.content) ? respuesta.content : [];
-  const uso = bloques.find((b: any) => b?.type === "tool_use" && b?.name === HERRAMIENTA_JUICIOS.name);
-  const lista = uso?.input?.juicios;
+  const lista = entradaDeHerramienta(respuesta, HERRAMIENTA_JUICIOS.name)?.juicios;
   if (!Array.isArray(lista)) return null;
   return lista.filter((j: any) => j && typeof j.id === "string" && (j.conducta === "pasa" || j.conducta === "reprueba" || j.conducta === "no_aplica"))
     .map((j: any) => {

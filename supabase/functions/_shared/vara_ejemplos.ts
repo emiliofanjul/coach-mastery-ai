@@ -57,6 +57,7 @@
 import { LARGO_REGLA_JUEZ, armarEntradaJuez, citaEnConversacion, type Juicio } from "./juez_pruebas.ts";
 import { aplicarAuditoria, textosDeEvaluacion, type TextoAuditable, type VeredictoAuditor } from "./auditar_coaching.ts";
 import { EJEMPLO_COMPLETO } from "./guia.ts";
+import { entradaDeHerramienta } from "./modelos.ts";
 
 export interface FallaConPrueba { id: string; regla: string; en_este_nodo: string; severidad: string }
 
@@ -168,11 +169,9 @@ export function armarEntradaVara(args: { paso: number | null; fallas: FallaConPr
   });
 }
 
-/** Saca las revisiones de la respuesta de la API (herramienta forzada). */
+/** Saca las revisiones de la respuesta de la API (mensaje 190: salida estructurada, o la herramienta). */
 export function revisionesDeRespuesta(respuesta: any): RevisionVara[] | null {
-  const bloques = Array.isArray(respuesta?.content) ? respuesta.content : [];
-  const uso = bloques.find((b: any) => b?.type === "tool_use" && b?.name === HERRAMIENTA_VARA.name);
-  const lista = uso?.input?.revisiones;
+  const lista = entradaDeHerramienta(respuesta, HERRAMIENTA_VARA.name)?.revisiones;
   if (!Array.isArray(lista)) return null;
   return lista
     .filter((r: any) => r && typeof r.id === "string" && (r.conducta === "pasa" || r.conducta === "reprueba"))

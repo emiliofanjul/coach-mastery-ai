@@ -25,8 +25,9 @@
 // una falla, no un aviso. Y el aviso dice que más adelante se aprende cómo se
 // hace (Emilio: «¿se las bajo?» es una pregunta de sí o no): no da por bueno
 // lo que cita.
-// Solo importa regla_completa.ts, que tampoco tiene imports: funciona en Deno y en Node.
+// Solo importa regla_completa.ts y modelos.ts, que no tienen imports: funciona en Deno y en Node.
 import { reglaCompleta } from "./regla_completa.ts";
+import { entradaDeHerramienta } from "./modelos.ts";
 
 export interface Alcance {
   /** El paso posterior al que pertenece lo que hizo (2 a 6). */
@@ -183,9 +184,8 @@ export function textoDelAlcance(paso: number, que: string): string {
  */
 export function alcanceDeRespuesta(respuesta: any, pasoNodo: number, conversacion: Turno[], fallas: { cita?: string }[]): Alcance | null {
   if (!hayAlcanceQueRevisar(pasoNodo)) return null;
-  const bloques = Array.isArray(respuesta?.content) ? respuesta.content : [];
-  const uso = bloques.find((b: any) => b?.type === "tool_use" && b?.name === HERRAMIENTA_ALCANCE.name);
-  const r = uso?.input;
+  // Mensaje 190: salida estructurada, o la herramienta.
+  const r = entradaDeHerramienta(respuesta, HERRAMIENTA_ALCANCE.name);
   if (!r || typeof r !== "object" || r.se_paso !== true) return null;
   const paso = Number(r.paso);
   if (!Number.isInteger(paso) || paso <= pasoNodo || paso > 6) return null;

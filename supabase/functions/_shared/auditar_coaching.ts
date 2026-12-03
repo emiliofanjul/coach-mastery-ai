@@ -9,6 +9,7 @@
 // (funciona en Deno y en Node).
 import { LENGUAJE_CLOSER } from "./lenguaje_closer.ts";
 import { reglaCompleta } from "./regla_completa.ts";
+import { entradaDeHerramienta } from "./modelos.ts";
 
 export interface TextoAuditable { id: string; tipo: "mejora" | "ejemplo" | "mision" | "observacion_siguiente" | "ejemplo_siguiente"; texto: string; contexto?: string }
 export interface VeredictoAuditor { id: string; ok: boolean; viola?: string[]; corregido?: string | null }
@@ -59,11 +60,8 @@ export const HERRAMIENTA_VEREDICTOS = {
 
 /** Saca los veredictos de la respuesta de la API: de la herramienta o, si no vino, del texto. */
 export function veredictosDeRespuesta(respuesta: any): unknown {
-  const bloques = Array.isArray(respuesta?.content) ? respuesta.content : [];
-  const uso = bloques.find((b: any) => b?.type === "tool_use" && b?.name === HERRAMIENTA_VEREDICTOS.name);
-  if (uso && Array.isArray(uso.input?.veredictos)) return uso.input.veredictos;
-  const texto = bloques.filter((b: any) => b?.type === "text").map((b: any) => b.text).join("");
-  return extraerJson(texto)?.veredictos;
+  // Mensaje 190: la misma lectura que el juez, la vara y el aviso de alcance.
+  return entradaDeHerramienta(respuesta, HERRAMIENTA_VEREDICTOS.name)?.veredictos;
 }
 
 export function armarEntradaAuditor(args: { paso: number | null; fallas: { id: string; description?: string; severity?: string }[]; reglas: { id: string; resumen: string }[]; textos: TextoAuditable[]; conversacion?: { role: string; content: string }[]; ficha_cliente?: string; acusaciones_descartadas?: { id: string; tipo: string; razon?: string }[] }): string {
