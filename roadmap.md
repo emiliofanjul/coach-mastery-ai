@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Mensaje 188: verificar Paso 0 y siete entregas; aplicar cinco archivos exactos e instalador una vez; 1382 pruebas/113 archivos y compilación automática.
+- [ ] Mensaje 188: desplegar solo closer-voice, publicar y calificar práctica 2.1 con vendedor de prueba; regresar únicamente si no se califica.
+- [ ] Mensaje 188: muestra 40 casos ×3 Sonnet 5.5; reporte completo, consumo por fase, tiempos y comparación con 187; detener si falta saldo.
+
 - [x] Mensaje 187: muestra v3.50.0, 40 casos ×3 con Sonnet 5.5 terminada: 117 pass, 2 fail, 1 timeout; informe completo y consumo entregados, sin error de saldo ni nuevas modificaciones a la app.
 
 - [x] Mensaje 181: paso 0 exacto, 1336 pruebas/108 archivos, siete MD5, prueba nueva ausente y guiones 2.0.4/1.0.5; cuatro entregas exactas.

@@ -47,6 +47,7 @@ import { armarEventoDePractica, guardarEventoDePractica, type PracticaGuardada }
 import { idsConcedidos, acusacionesARevisar, entradaJuezConArgumento, clasificarRevision, hayQueReescribir, bloqueRevisionJuez, recordatorioFallaCritica, type RevisionJuez } from "../_shared/replica_revisada.ts";
 import { explicarPorQue } from "../_shared/porque.ts";
 import { bloqueParaEscribir, moldeDelPaso } from "../_shared/guia.ts";
+import { reglaCompleta } from "../_shared/regla_completa.ts";
 import { MODELO_ACTUAL, modelosDePrueba, modeloPara, cuerpoPara, textoDe, SIN_PRUEBA, type ModelosDePrueba } from "../_shared/modelos.ts";
 import { PROMPT_ALCANCE, HERRAMIENTA_ALCANCE, hayAlcanceQueRevisar, armarEntradaAlcance, loQuePideElNodo, moldesDesde, alcanceDeRespuesta } from "../_shared/alcance.ts";
 import { calcularSeguimiento, lineasDeSeguimiento, type Intento, type GuionDeNodo } from "../_shared/seguimiento.ts";
@@ -1208,7 +1209,8 @@ async function atender(body: ReqBody): Promise<Response> {
         const paso = pasoDelNodo(practice_script?.success_criteria, pasoPorRegla);
         pasoNodo = paso;
         reglasSiguiente = (todas ?? []).filter((r: any) => paso !== null && Number(r.paso) === paso)
-          .map((r: any) => ({ id: String(r.id), resumen: String(r.resumen ?? "").slice(0, 260) }));
+          // Mensaje 188: la regla completa, igual para todos los agentes.
+          .map((r: any) => ({ id: String(r.id), resumen: reglaCompleta(r.resumen) }));
         permitidasSiguiente = new Set(reglasSiguiente.map((r) => r.id));
       } catch (e) {
         console.error("[closer-voice] reglas para siguiente_nivel (fail-closed: sin consejos):", e);

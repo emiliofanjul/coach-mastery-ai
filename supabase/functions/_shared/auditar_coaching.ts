@@ -8,6 +8,7 @@
 // aplica. Solo importa el lenguaje de Closer, que tampoco tiene imports
 // (funciona en Deno y en Node).
 import { LENGUAJE_CLOSER } from "./lenguaje_closer.ts";
+import { reglaCompleta } from "./regla_completa.ts";
 
 export interface TextoAuditable { id: string; tipo: "mejora" | "ejemplo" | "mision" | "observacion_siguiente" | "ejemplo_siguiente"; texto: string; contexto?: string }
 export interface VeredictoAuditor { id: string; ok: boolean; viola?: string[]; corregido?: string | null }
@@ -77,8 +78,9 @@ export function armarEntradaAuditor(args: { paso: number | null; fallas: { id: s
     // Para verificar que un ejemplo no invente hechos del cliente: todo dato del
     // cliente en un ejemplo tiene que estar en esta conversación.
     conversacion: (args.conversacion ?? []).slice(-24).map((t) => ({ quien: t.role === "user" ? "vendedor" : "cliente", dijo: String(t.content ?? "").slice(0, 400) })),
-    fallas_del_nodo: args.fallas.map((f) => ({ id: f.id, severidad: f.severity ?? "", descripcion: (f.description ?? "").slice(0, 300) })),
-    reglas_del_paso: args.reglas.map((r) => ({ id: r.id, resumen: r.resumen.slice(0, 260) })),
+    // Mensaje 188: la falla y la regla completas, igual que las lee el juez y la vara.
+    fallas_del_nodo: args.fallas.map((f) => ({ id: f.id, severidad: f.severity ?? "", descripcion: reglaCompleta(f.description) })),
+    reglas_del_paso: args.reglas.map((r) => ({ id: r.id, resumen: reglaCompleta(r.resumen) })),
     textos: args.textos.map((t) => ({ id: t.id, tipo: t.tipo, texto: t.texto, contexto: (t.contexto ?? "").slice(0, 200) })),
   });
 }

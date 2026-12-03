@@ -25,7 +25,8 @@
 // una falla, no un aviso. Y el aviso dice que más adelante se aprende cómo se
 // hace (Emilio: «¿se las bajo?» es una pregunta de sí o no): no da por bueno
 // lo que cita.
-// Sin imports: funciona en Deno y en Node.
+// Solo importa regla_completa.ts, que tampoco tiene imports: funciona en Deno y en Node.
+import { reglaCompleta } from "./regla_completa.ts";
 
 export interface Alcance {
   /** El paso posterior al que pertenece lo que hizo (2 a 6). */
@@ -102,7 +103,8 @@ export function armarEntradaAlcance(args: {
     paso_del_nodo: args.paso,
     nombre_del_paso: NOMBRE_DEL_PASO[args.paso] ?? "",
     nodo: args.nodo.slice(0, 120),
-    lo_que_pide_este_nodo: args.pide.map((p) => p.slice(0, 300)).slice(0, 12),
+    // Mensaje 188: cada criterio completo, igual que lo leen los demás agentes.
+    lo_que_pide_este_nodo: args.pide.map((p) => reglaCompleta(p)).slice(0, 12),
     guia_de_este_paso_y_los_posteriores: args.moldes.slice(0, 16000),
     ya_calificado_como_falla: args.fallas.map((f) => ({ error: str(f?.error).slice(0, 300), cita: str(f?.cita).slice(0, 300) })),
     conversacion: (Array.isArray(args.conversacion) ? args.conversacion : []).slice(-40).map((t, i) => ({

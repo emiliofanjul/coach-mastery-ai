@@ -1,3 +1,5 @@
+import { LARGO_REGLA } from "./regla_completa.ts";
+
 // EL JUEZ DE LAS PRUEBAS (mensaje 95, 16-oct-2026).
 //
 // Algunas reglas se escriben como PRUEBA («LA PRUEBA: ¿la frase le da al
@@ -122,7 +124,8 @@ export const HERRAMIENTA_JUICIOS = {
  * hueco, con su prueba en orden, pasa de 1400): el juez juzgaba sin el final
  * de la prueba. Una prueba verifica que todas las reglas quepan.
  */
-export const LARGO_REGLA_JUEZ = 2400;
+// Mensaje 188: es el mismo tope para todos los agentes (regla_completa.ts).
+export const LARGO_REGLA_JUEZ = LARGO_REGLA;
 
 /**
  * Mensaje 130 (3-nov-2026): cuánto puede escribir el juez. Antes era un tope
