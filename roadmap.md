@@ -1,8 +1,13 @@
 # Roadmap
 
-- [ ] Mensaje 188: verificar Paso 0 y siete entregas; aplicar cinco archivos exactos e instalador una vez; 1382 pruebas/113 archivos y compilación automática.
-- [ ] Mensaje 188: desplegar solo closer-voice, publicar y calificar práctica 2.1 con vendedor de prueba; regresar únicamente si no se califica.
-- [ ] Mensaje 188: muestra 40 casos ×3 Sonnet 5.5; reporte completo, consumo por fase, tiempos y comparación con 187; detener si falta saldo.
+- [x] Mensaje 189: revisión solo lectura de G31/G126; G31 corrida 3 no marcó pitch_prematuro y el juez no la descartó; «I'm sorry» no está en los datos ni el reporte guardados. La respuesta completa del harness no conserva observaciones, siguiente_nivel ni citas de fallas.
+- [x] Mensaje 189: Paso 2 exacto, 1382 pruebas/113 archivos, cinco huellas previas y prueba nueva ausente.
+- [ ] Mensaje 189: instalar tres funciones compartidas con cp autorizada, ejecutar instalador una vez, retirar cinco entregas y validar 1385 pruebas/114 archivos, tipos y build. Bloqueador: falta docs/kb/closer-voice.index.ts.txt; las otras cuatro entregas tienen MD5 exacto.
+- [ ] Mensaje 189: desplegar solo closer-voice, publicar y correr P4_1_perfecto ×3; comprobar ejemplos con precio numérico y sin corchetes.
+- [ ] Mensaje 189: muestra 40 casos ×3 Sonnet 5.5; reporte completo, tokens por fase, tiempos y comparación con 188; detener si falta saldo.
+
+- [x] Mensaje 188: aplicado y medido; 1382 pruebas/113 archivos, solo closer-voice desplegado y publicación solicitada; práctica 2.1 calificada con 5 en 41 s.
+- [x] Mensaje 188: muestra 40 casos ×3 terminada sin falta de saldo; 117 pass/3 fail, comparación completa con 187 entregada, sin cambios posteriores.
 
 - [x] Mensaje 187: muestra v3.50.0, 40 casos ×3 con Sonnet 5.5 terminada: 117 pass, 2 fail, 1 timeout; informe completo y consumo entregados, sin error de saldo ni nuevas modificaciones a la app.
 
