@@ -40,11 +40,14 @@ describe("La puntuación no es evidencia", () => {
 
 describe("Los ejemplos van completos, sin corchetes", () => {
   it("prohíbe los corchetes de relleno en observations y siguiente_nivel", () => {
-    expect(fn).toMatch(/LOS EJEMPLOS VAN COMPLETOS, SIN HUECOS/);
-    expect(fn).toMatch(/PROHIBIDOS los corchetes de relleno/);
+    // Mensaje 189: el evaluador remite a la guía para escribir, que es la única versión.
+    expect(fn).toMatch(/LOS EJEMPLOS VAN COMPLETOS, SIN HUECOS: sigue el punto 7 de la guía para escribir/);
+    expect(readFileSync(join(process.cwd(), "supabase/functions/_shared/guia.ts"), "utf8")).toMatch(/Un ejemplo va completo, sin huecos/);
   });
 
-  it("explica por qué: una plantilla no es un ejemplo", () => {
-    expect(fn).toMatch(/no es un ejemplo: es una plantilla/);
+  it("en la práctica, un dato que falte de la empresa se inventa realista; lo del cliente, nunca (Emilio, 2-dic)", () => {
+    const guia = readFileSync(join(process.cwd(), "supabase/functions/_shared/guia.ts"), "utf8");
+    expect(guia).toMatch(/invéntalo realista y dilo completo/);
+    expect(guia).toMatch(/Lo que no se inventa es lo del cliente/);
   });
 });

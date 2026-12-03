@@ -56,6 +56,7 @@
 // Sin imports de Deno: funciona en Deno y en Node (se prueba ejecutándolo).
 import { LARGO_REGLA_JUEZ, armarEntradaJuez, citaEnConversacion, type Juicio } from "./juez_pruebas.ts";
 import { aplicarAuditoria, textosDeEvaluacion, type TextoAuditable, type VeredictoAuditor } from "./auditar_coaching.ts";
+import { EJEMPLO_COMPLETO } from "./guia.ts";
 
 export interface FallaConPrueba { id: string; regla: string; en_este_nodo: string; severidad: string }
 
@@ -115,7 +116,7 @@ Para cada texto:
 6. Solo juzgas con las fallas del nodo y las reglas del paso que recibes. No revisas estilo ni lenguaje: de eso se encarga otra revisión.
 6. Lo que repruebes no se cambia todavía: lo revisa después el juez que califica al vendedor, con la conversación completa. Si una frase razonablemente podría cometer la falla, márcala; si claramente no la comete, déjala pasar.
 
-Por cada texto entregas: su "id"; "frase", lo que propone decir, copiado del texto; "respuesta", en menos de 30 palabras: la respuesta a la pregunta de la prueba que decide; "conducta": "pasa" o "reprueba"; "falla": el id de la falla que comete, solo si reprueba. Si reprueba, "corregido": el mismo texto, con la misma intención del coach y la misma longitud aproximada, pero que pase TODAS las pruebas y siga el molde del paso que recibes («molde_del_paso»: lo que una frase de ese paso tiene que tener, lo que no puede tener y cómo termina); si no se puede sin cambiar la intención, déjalo vacío. Entrega todo con la herramienta "revisiones", una por texto.`;
+Por cada texto entregas: su "id"; "frase", lo que propone decir, copiado del texto; "respuesta", en menos de 30 palabras: la respuesta a la pregunta de la prueba que decide; "conducta": "pasa" o "reprueba"; "falla": el id de la falla que comete, solo si reprueba. Si reprueba, "corregido": el mismo texto, con la misma intención del coach y la misma longitud aproximada, pero que pase TODAS las pruebas y siga el molde del paso que recibes («molde_del_paso»: lo que una frase de ese paso tiene que tener, lo que no puede tener y cómo termina). ${EJEMPLO_COMPLETO} Si no se puede sin cambiar la intención, déjalo vacío. Entrega todo con la herramienta "revisiones", una por texto.`;
 
 export const HERRAMIENTA_VARA = {
   name: "revisiones",

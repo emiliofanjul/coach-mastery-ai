@@ -41,6 +41,17 @@ export function moldeDelPaso(partes: unknown, paso: number | null): string {
   return ps.filter((p) => quiero(p.clave)).map((p) => `## ${p.titulo}\n${p.texto}`).join("\n\n");
 }
 
+/**
+ * Mensaje 189 (2-dic-2026, Emilio): «Sí se vale inventar cosas… es un pitch
+ * practice, es ficticio. Lo importante es que se entiendan las reglas y el
+ * sistema.» Un ejemplo con «[precio]» no enseña el escalón de precio; uno con
+ * un precio inventado, sí. Lo que no se inventa es lo del cliente: se usa lo
+ * que dijo (las reglas piden usar sus palabras). El vendedor de verdad por
+ * teléfono o WhatsApp, cuando exista, NO podrá inventar nada: esta regla es
+ * solo para la práctica. Una sola versión, para todos los que escriben.
+ */
+export const EJEMPLO_COMPLETO = "Un ejemplo va completo, sin huecos: nada de «[precio]», «[producto]» ni «[empresa]». Es una práctica: si te falta un dato de la empresa del vendedor (un precio, un producto, un día de entrega, una promoción), invéntalo realista y dilo completo, para que se vea cómo funciona la regla. Lo que no se inventa es lo del cliente: usa solo lo que él dijo en esta conversación, y si no sabes su nombre, no lo nombres. Las acotaciones como «[pausa]» sí se valen.";
+
 /** El bloque para quien escribe frases: cómo usar la guía, y la guía. Vacío si no hay guía. */
 export function bloqueParaEscribir(partes: unknown): string {
   const guia = textoDeGuia(partes);
@@ -54,6 +65,7 @@ Toda frase que le propongas DECIR al vendedor (un ejemplo, una frase entre comil
 4. Antes de escribirla, revisa que no cometa ninguna falla de este nodo ni del molde. Una frase que corrige una falla no puede cometer otra.
 5. Un ejemplo es el turno completo que diría el vendedor, aunque solo corrija una parte: termina como manda su molde (desde la historia breve, con una pregunta). Si corrige una sola cosa, igual llega entero.
 6. No es una frase para copiar: es una forma de decirlo. Usa las palabras y el contexto de esta conversación.
+7. ${EJEMPLO_COMPLETO}
 
 ${guia}`;
 }

@@ -2,8 +2,8 @@
 
 - [x] Mensaje 189: revisión solo lectura de G31/G126; G31 corrida 3 no marcó pitch_prematuro y el juez no la descartó; «I'm sorry» no está en los datos ni el reporte guardados. La respuesta completa del harness no conserva observaciones, siguiente_nivel ni citas de fallas.
 - [x] Mensaje 189: Paso 2 exacto, 1382 pruebas/113 archivos, cinco huellas previas y prueba nueva ausente.
-- [ ] Mensaje 189: instalar tres funciones compartidas con cp autorizada, ejecutar instalador una vez, retirar cinco entregas y validar 1385 pruebas/114 archivos, tipos y build. Bloqueador: falta docs/kb/closer-voice.index.ts.txt; las otras cuatro entregas tienen MD5 exacto.
-- [ ] Mensaje 189: desplegar solo closer-voice, publicar y correr P4_1_perfecto ×3; comprobar ejemplos con precio numérico y sin corchetes.
+- [x] Mensaje 189: tres funciones instaladas con editor e idénticas a las entregas; instalador una vez («Listo: 3 archivos»), prueba nueva movida a src/lib/__tests__/ por instrucción explícita, cuatro entregas locales retiradas y la quinta verificada desde la carga; 1385 pruebas/114 archivos y seis MD5 finales exactos.
+- [x] Mensaje 189: solo closer-voice desplegado (SHA-256 10b781f1…), publicación solicitada y P4_1_perfecto ×3 en /red: 3 pass, notas 100/100/100, sin motivos. La red no conserva ejemplos; tres lecturas directas adicionales dieron 100, dos con precios completos sin corchetes y una sin ejemplo de precio.
 - [ ] Mensaje 189: muestra 40 casos ×3 Sonnet 5.5; reporte completo, tokens por fase, tiempos y comparación con 188; detener si falta saldo.
 
 - [x] Mensaje 188: aplicado y medido; 1382 pruebas/113 archivos, solo closer-voice desplegado y publicación solicitada; práctica 2.1 calificada con 5 en 41 s.

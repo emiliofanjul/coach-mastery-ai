@@ -14,6 +14,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const fn = readFileSync(join(process.cwd(), "supabase/functions/closer-voice/index.ts"), "utf8");
+// Mensaje 189: cómo se escribe un ejemplo vive en la guía para escribir (una sola versión).
+const guia = readFileSync(join(process.cwd(), "supabase/functions/_shared/guia.ts"), "utf8");
 const ui = readFileSync(join(process.cwd(), "src/routes/nodo.$nodeId.practica.tsx"), "utf8");
 
 describe("Evaluador: alcance cerrado del criterio", () => {
@@ -103,7 +105,7 @@ describe("Nunca inventar hechos del cliente", () => {
 
 describe("Acotaciones permitidas, huecos de datos no", () => {
   it("las acotaciones entre corchetes están explícitamente permitidas", () => {
-    expect(fn).toMatch(/SÍ están permitidas: no dejan nada incompleto/);
+    expect(guia).toMatch(/Las acotaciones como «\[pausa\]» sí se valen/);
     expect(fn).not.toMatch(/PROHIBIDAS también las acotaciones/);
   });
 });
@@ -174,8 +176,9 @@ describe("Escaleras y nombres faltantes", () => {
     expect(fn).toMatch(/En una escalera, "no_cumple" es SOLO cuando no hay ninguna observación ni pregunta/);
   });
   it("si falta un nombre, el ejemplo se escribe sin él", () => {
-    expect(fn).toMatch(/escribe el ejemplo SIN nombrarlos/);
-    expect(fn).toMatch(/nunca pongas un nombre entre corchetes/);
+    // Mensaje 189: lo del cliente no se inventa; si no sabes su nombre, no lo nombres.
+    expect(guia).toMatch(/si no sabes su nombre, no lo nombres/);
+    expect(guia).toMatch(/nada de «\[precio\]», «\[producto\]» ni «\[empresa\]»/);
   });
 });
 
