@@ -52,6 +52,21 @@ export function moldeDelPaso(partes: unknown, paso: number | null): string {
  */
 export const EJEMPLO_COMPLETO = "Un ejemplo va completo, sin huecos: nada de «[precio]», «[producto]» ni «[empresa]». Es una práctica: si te falta un dato de la empresa del vendedor (un precio, un producto, un día de entrega, una promoción), invéntalo realista y dilo completo, para que se vea cómo funciona la regla. Lo que no se inventa es lo del cliente: usa solo lo que él dijo en esta conversación, y si no sabes su nombre, no lo nombres. Las acotaciones como «[pausa]» sí se valen.";
 
+/**
+ * Mensaje 191 (7-dic): cómo se reconoce un hueco, en un solo lugar. Lo usan la
+ * app (huecos.ts, que los rellena antes de que el vendedor los vea) y la red
+ * (harness-runner, que reprueba un ejemplo que todavía los trae). Un hueco es
+ * un corchete que pide un DATO: empieza con la palabra del dato, o con una
+ * palabra que lo acompaña («[primer precio]», «[su nombre]»). Las acotaciones
+ * («[pausa]», «[le muestra el producto]») no son huecos.
+ */
+export const HUECO_DE_DATO = /\[(?:(?:primer|primera|segundo|segunda|tercer|nuevo|nueva|otro|otra|mejor|su|tu|el|la|los|las)\s+)?(?:empresa|sector|producto|marca|nombre|ciudad|zona|área|area|industria|giro|precio|dato|monto|cantidad|cifra|descuento|porcentaje|fecha|día|dia|promoción|promocion)(?:e?s)?(?=[\s\]/,.;:])[^\]]*\]/iu;
+
+/** ¿El texto trae algún hueco de dato? */
+export function tieneHueco(texto: unknown): boolean {
+  return typeof texto === "string" && HUECO_DE_DATO.test(texto);
+}
+
 /** El bloque para quien escribe frases: cómo usar la guía, y la guía. Vacío si no hay guía. */
 export function bloqueParaEscribir(partes: unknown): string {
   const guia = textoDeGuia(partes);

@@ -46,6 +46,7 @@ import { quitarEspejosDeCriteriosCumplidos } from "../_shared/espejos.ts";
 import { armarEventoDePractica, guardarEventoDePractica, type PracticaGuardada } from "../_shared/evento_practica.ts";
 import { idsConcedidos, acusacionesARevisar, entradaJuezConArgumento, clasificarRevision, hayQueReescribir, bloqueRevisionJuez, recordatorioFallaCritica, type RevisionJuez } from "../_shared/replica_revisada.ts";
 import { explicarPorQue } from "../_shared/porque.ts";
+import { PROMPT_HUECOS, HERRAMIENTA_HUECOS, rellenarHuecos } from "../_shared/huecos.ts";
 import { bloqueParaEscribir, moldeDelPaso } from "../_shared/guia.ts";
 import { reglaCompleta } from "../_shared/regla_completa.ts";
 import { MODELO_ACTUAL, modelosDePrueba, modeloPara, cuerpoPara, textoDe, SIN_PRUEBA, type ModelosDePrueba } from "../_shared/modelos.ts";
@@ -1687,6 +1688,30 @@ async function atender(body: ReqBody): Promise<Response> {
         auditoria.vara = { ...conteos, latencia_ms: Date.now() - tVara };
         if (vara.error) console.error("[closer-voice] la vara no pudo correr: los ejemplos de este nodo no salen", { session_id, node_id, ejemplos_quitados: vara.ejemplos_quitados });
         if (detalle.length > 0) console.warn("[closer-voice] la misma vara: textos del coach que la vara sospechó, y lo que decidió el juez", { session_id, node_id, detalle });
+      }
+      // Mensaje 191: nada con huecos («[precio regular]») llega al vendedor. El
+      // código los busca en todo lo que va a leer; el corrector cambia solo el
+      // hueco, y el código comprueba que lo demás quedó igual. Si no, no sale.
+      {
+        const tHuecos = Date.now();
+        const quienHuecos = { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null, prueba };
+        const huecos = await rellenarHuecos({
+          ev: evaluation,
+          empresa: company_brain ?? "",
+          conversacion: fullHistory,
+          llamar: (entrada) => llamarModelo(apiKey, {
+            max_tokens: 1500, temperature: 0, system: PROMPT_HUECOS,
+            messages: [{ role: "user", content: entrada }],
+            tools: [HERRAMIENTA_HUECOS],
+            tool_choice: { type: "tool", name: HERRAMIENTA_HUECOS.name },
+          }, "huecos", quienHuecos),
+        });
+        if (huecos.con_hueco > 0) {
+          // En la evaluación solo van conteos; el antes y el después van al registro.
+          const { detalle: detalleHuecos, ...conteosHuecos } = huecos;
+          auditoria.huecos = { ...conteosHuecos, latencia_ms: Date.now() - tHuecos };
+          console.warn("[closer-voice] textos con huecos de dato", { session_id, node_id, ...conteosHuecos, detalle: detalleHuecos });
+        }
       }
       (evaluation as any).auditoria = auditoria;
 

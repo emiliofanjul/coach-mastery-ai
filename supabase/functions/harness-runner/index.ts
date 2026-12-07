@@ -5,6 +5,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import harness from "../_shared/eval_harness_v1.json" with { type: "json" };
 import { encabezadosDeServicio } from "../_shared/quien_llama.ts";
 import { ensenanzaDe, camposDeModelo, type Ensenanza } from "../_shared/medida_red.ts";
+import { HUECO_DE_DATO } from "../_shared/guia.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -370,8 +371,8 @@ function evaluateCase(c: Case, response: any): CaseResult {
   // Solo los huecos de un DATO que el vendedor tendría que inventar
   // ("[empresa/sector]", "[área relevante]", "[nombre del cliente]"). Las
   // acotaciones ("[pausa]", "[el cliente responde]") están permitidas: no
-  // dejan nada incompleto (decisión de Emilio, sept-2026).
-  const HUECO_DE_DATO = /\[(?:empresa|sector|producto|marca|nombre|ciudad|zona|área|area|industria|giro|precio|dato)[^\]]*\]/i;
+  // dejan nada incompleto (decisión de Emilio, sept-2026). Mensaje 191: el
+  // detector es el de guia.ts, el mismo con que la app los rellena.
   for (const e of ejemplos) {
     const m = e.match(HUECO_DE_DATO);
     if (m) { reasons.push(`UNIVERSAL: ejemplo con hueco de dato ${m[0]} en: "${e.slice(0, 120)}"`); break; }

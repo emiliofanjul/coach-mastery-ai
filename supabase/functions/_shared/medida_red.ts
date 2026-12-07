@@ -19,6 +19,10 @@ export type Ensenanza = {
   vara_quito: number;
   /** Textos que pasaron por la vara. */
   revisados: number;
+  /** Mensaje 191: textos con huecos de dato que se rellenaron (solo si hubo huecos). */
+  huecos_rellenados?: number;
+  /** Mensaje 191: textos con huecos que no se pudieron rellenar y no salieron. */
+  huecos_quitados?: number;
 };
 
 /** saca la medida de la enseñanza de la auditoría que devuelve la calificación. */
@@ -32,6 +36,8 @@ export function ensenanzaDe(aud: any): Ensenanza | null {
     vara_corrigio: n(aud.vara?.corregidos),
     vara_quito: n(aud.vara?.descartados) + n(aud.vara?.ejemplos_quitados),
     revisados: n(aud.vara?.revisados),
+    // Mensaje 191: solo cuando hubo huecos.
+    ...(aud.huecos && typeof aud.huecos === "object" ? { huecos_rellenados: n(aud.huecos.rellenados), huecos_quitados: n(aud.huecos.quitados) } : {}),
   };
 }
 

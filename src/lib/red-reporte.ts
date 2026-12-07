@@ -14,16 +14,18 @@ export type Resultado = {
 };
 
 /** Mensaje 184: cuántos textos del coach hubo que arreglar o quitar. */
-export type Ensenanza = { auditor: number; filtros: number; vara_corrigio: number; vara_quito: number; revisados: number };
+export type Ensenanza = { auditor: number; filtros: number; vara_corrigio: number; vara_quito: number; revisados: number; huecos_rellenados?: number; huecos_quitados?: number };
 
 /** Mensaje 184: suma la enseñanza de varias corridas. */
-export function sumarEnsenanza(rs: (Resultado | undefined)[]): Ensenanza & { casos: number } {
-  const t = { auditor: 0, filtros: 0, vara_corrigio: 0, vara_quito: 0, revisados: 0, casos: 0 };
+export function sumarEnsenanza(rs: (Resultado | undefined)[]): Required<Ensenanza> & { casos: number } {
+  const t = { auditor: 0, filtros: 0, vara_corrigio: 0, vara_quito: 0, revisados: 0, huecos_rellenados: 0, huecos_quitados: 0, casos: 0 };
   for (const r of rs) {
     const e = r?.ensenanza;
     if (!e) continue;
     t.casos += 1;
     t.auditor += e.auditor; t.filtros += e.filtros; t.vara_corrigio += e.vara_corrigio; t.vara_quito += e.vara_quito; t.revisados += e.revisados;
+    // Mensaje 191: los huecos de dato que hubo que rellenar o quitar.
+    t.huecos_rellenados += e.huecos_rellenados ?? 0; t.huecos_quitados += e.huecos_quitados ?? 0;
   }
   return t;
 }
@@ -44,7 +46,7 @@ export function armarReporte(
     lineas.push(`corrida ${k + 1}: ${cuenta("pass")} ✓ · ${cuenta("fail")} ✗ · ${cuenta("skipped")} omitidos · ${cuenta("error")} errores`);
     // Mensaje 184: la enseñanza. Cuántos textos del coach hubo que arreglar o quitar después de escritos.
     const e = sumarEnsenanza(rs);
-    if (e.casos) lineas.push(`   enseñanza: ${e.revisados} textos revisados · auditor arregló ${e.auditor} · filtros quitaron ${e.filtros} · vara corrigió ${e.vara_corrigio} · vara quitó ${e.vara_quito}`);
+    if (e.casos) lineas.push(`   enseñanza: ${e.revisados} textos revisados · auditor arregló ${e.auditor} · filtros quitaron ${e.filtros} · vara corrigió ${e.vara_corrigio} · vara quitó ${e.vara_quito}${e.huecos_rellenados + e.huecos_quitados > 0 ? ` · huecos rellenados ${e.huecos_rellenados} · huecos quitados ${e.huecos_quitados}` : ""}`);
   }
   const notas = (c: Caso) => (res[c.id] ?? []).map((r) => (r.score ?? "—")).join("·");
   const fallas = casos.filter((c) => (res[c.id] ?? []).some((r) => r.status === "fail" || r.status === "error"));
