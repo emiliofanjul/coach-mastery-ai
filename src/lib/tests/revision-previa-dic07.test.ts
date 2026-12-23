@@ -125,7 +125,8 @@ describe("closer-voice: la segunda mirada va antes del evaluador", () => {
     const evaluador = voz.indexOf("const claudeRes = await fetch(\"https://api.anthropic.com/v1/messages\"");
     expect(mirada).toBeGreaterThan(0);
     expect(mirada).toBeLessThan(evaluador);
-    expect(voz).toContain('porRevisar.length, "juez_previo");');
+    // Mensaje 193: la llamada pasa por pedirJuicios, con su fase.
+    expect(voz).toContain('const juicios = await pedirJuicios(porRevisar, "juez_previo");');
     expect(voz).toContain('content: `conversation_history:\\n${JSON.stringify(fullHistory, null, 2)}${bloquePrevio ? `\\n\\n${bloquePrevio}` : ""}`,');
   });
   it("se aplica después de los hechos y antes del juez de las acusaciones; el auditor sabe qué se quitó", () => {
@@ -139,7 +140,7 @@ describe("closer-voice: la segunda mirada va antes del evaluador", () => {
     expect(voz).toContain("segunda_mirada: segundaMirada };");
   });
   it("falla abierta: sin respuesta del juez, se califica como antes", () => {
-    expect(voz).toContain("if (!revisionPrevia) segundaMirada.error = true;");
+    expect(voz).toContain("segundaMirada.error = true;");
     expect(voz).toContain(": { agregadas: [] as string[], quitadas: [] as { id: string; tipo: string; razon?: string }[] };");
   });
 });
@@ -153,6 +154,7 @@ describe("la red mide la segunda mirada", () => {
     const e = { auditor: 0, filtros: 0, vara_corrigio: 0, vara_quito: 0, revisados: 2, mirada_confirmadas: 2, mirada_agregadas: 1, mirada_quitadas: 1, mirada_error: 0 };
     const res = { a: [{ status: "pass" as const, score: 30, reasons: [], veredictos: [], ensenanza: e }] };
     const txt = armarReporte("v", [{ id: "a", node_id: "2.1", mundo: 2, descripcion: "" }], 1, res, [2]);
-    expect(txt).toContain("   segunda mirada: 1 casos · 2 fallas cometidas · el evaluador no marcó 1 · marcó de más 1 · sin juez 0");
+    // Mensaje 193: la línea dice también cuántas no confirmó el segundo voto.
+    expect(txt).toContain("   segunda mirada: 1 casos · 2 fallas cometidas · el segundo voto no confirmó 0 · el evaluador no marcó 1 · marcó de más 1 · sin juez 0");
   });
 });

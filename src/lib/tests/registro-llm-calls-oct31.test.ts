@@ -39,8 +39,8 @@ describe("Mensaje 115: todas las llamadas al modelo quedan guardadas", () => {
   });
   it("el juez, el auditor, la ficha y la reescritura pasan por llamarModelo con su fase", () => {
     // Mensaje 164: el juez lleva su fase como parámetro; «juez» al calificar, «vara_juez» al confirmar la vara.
-    // Mensaje 192: la segunda mirada queda con su fase, «juez_previo».
-    expect(voz).toContain('acusaciones: number, fase: "juez" | "vara_juez" | "juez_previo" = "juez"): Promise<Juicio[] | null> {');
+    // Mensaje 192: la segunda mirada queda con su fase, «juez_previo»; mensaje 193: el segundo voto, «juez_confirma».
+    expect(voz).toContain('acusaciones: number, fase: "juez" | "vara_juez" | "juez_previo" | "juez_confirma" = "juez"): Promise<Juicio[] | null> {');
     expect(voz).toContain('}, fase, quien);');
     expect(voz).toContain('}, "auditor", quien));');
     expect(voz).toContain('400, 0.9, "ficha_cliente", {');

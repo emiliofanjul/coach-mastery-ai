@@ -24,6 +24,17 @@
 // Las fallas sin prueba las sigue decidiendo el evaluador.
 //
 // Falla abierta: si el juez no contesta, todo sigue como antes del 192.
+//
+// Mensaje 193 (22-dic-2026): EL SEGUNDO VOTO. En la muestra del 192, la segunda
+// mirada vio fallas que no estaban: en una de tres corridas le puso
+// «solo_levanta_pedido» a P3_9_perfecto (el vendedor leyó el lugar, preguntó
+// qué le piden y encontró el hielo) y lo bajó a 30. Un solo juicio, sin que
+// nadie hubiera acusado, a veces se equivoca. Ahora una falla solo se da por
+// cometida si un segundo juicio, independiente (no ve el primero), también la
+// reprueba con una frase del vendedor. Si los dos no coinciden, no se decide
+// nada: la decide el evaluador, como antes del 192, y el juez de las
+// acusaciones la revisa. Así la segunda mirada atrapa lo que se escapaba sin
+// castigar de más.
 import { tienePrueba, citaEnConversacion, type Acusacion, type Juicio, type Cita } from "./juez_pruebas.ts";
 
 type Turno = { role?: string; content?: unknown };
@@ -43,12 +54,14 @@ export function fallasARevisar(ps: any): Acusacion[] {
 
 export interface FallaConfirmada { id: string; citas: Cita[]; razon: string }
 export interface RevisionPrevia {
-  /** El vendedor SÍ la cometió: el juez la reprobó con una frase suya que está en la conversación. */
+  /** El vendedor SÍ la cometió: el juez la reprobó con una frase suya que está en la conversación (y, desde el 193, un segundo juicio también). */
   confirmadas: FallaConfirmada[];
   /** El vendedor NO la cometió: el juez la pasó con citas que están en la conversación. */
   no_cometidas: string[];
   /** Juicios que no se pudieron comprobar (sin citas, o citas que no están): esas fallas las decide el evaluador. */
   sin_comprobar: string[];
+  /** Mensaje 193: el primer juicio la reprobó y el segundo no (o no contestó): no se decide. */
+  sin_segundo_voto?: string[];
 }
 
 /**
@@ -79,6 +92,25 @@ export function resumirRevision(revisadas: Acusacion[], juicios: Juicio[], conve
     out.confirmadas.push({ id: a.id, citas: buenas, razon: String(j.razon ?? "").slice(0, 300) });
   }
   return out;
+}
+
+/** Mensaje 193: las que el primer juicio reprobó, para que un segundo juicio las vea por su cuenta. */
+export function fallasPorConfirmar(r: RevisionPrevia, revisadas: Acusacion[]): Acusacion[] {
+  const ids = new Set(r.confirmadas.map((c) => c.id));
+  return revisadas.filter((a) => ids.has(a.id));
+}
+
+/**
+ * Mensaje 193: una falla queda confirmada solo si el segundo juicio también la
+ * reprueba, con una frase del vendedor que está en la conversación. Las demás
+ * no se deciden (sin_segundo_voto). Sin segundo juicio, ninguna se confirma.
+ */
+export function confirmarConSegundoVoto(r: RevisionPrevia, porConfirmar: Acusacion[], juicios2: Juicio[] | null, conversacion: Turno[]): RevisionPrevia {
+  const segundo = juicios2 ? resumirRevision(porConfirmar, juicios2, conversacion) : null;
+  const siguen = new Set((segundo?.confirmadas ?? []).map((c) => c.id));
+  const confirmadas = r.confirmadas.filter((c) => siguen.has(c.id));
+  const sinSegundo = r.confirmadas.filter((c) => !siguen.has(c.id)).map((c) => c.id);
+  return { confirmadas, no_cometidas: r.no_cometidas, sin_comprobar: r.sin_comprobar, sin_segundo_voto: sinSegundo };
 }
 
 /** Lo que el evaluador recibe, junto con la conversación. */

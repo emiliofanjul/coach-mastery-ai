@@ -34,7 +34,7 @@ import { filtrarSiguienteNivel, pasoDelNodo } from "../_shared/siguiente_nivel.t
 import { fallasPorHechoDePregunta, criteriosPorHechoDePregunta, corregirPreguntaPorSignos } from "../_shared/hechos_pregunta.ts";
 import { fallasPorHechoDeLosNo } from "../_shared/hechos_no.ts";
 import { PROMPT_JUEZ, HERRAMIENTA_JUICIOS, presupuestoJuez, TOPE_MAXIMO_JUEZ, acusacionesConPrueba, armarEntradaJuez, juiciosDeRespuesta, aplicarJuicios, juiciosConCitasValidas, type Juicio } from "../_shared/juez_pruebas.ts";
-import { fallasARevisar, resumirRevision, bloqueRevisionPrevia, aplicarRevisionPrevia, type RevisionPrevia } from "../_shared/revision_previa.ts";
+import { fallasARevisar, resumirRevision, fallasPorConfirmar, confirmarConSegundoVoto, bloqueRevisionPrevia, aplicarRevisionPrevia, type RevisionPrevia } from "../_shared/revision_previa.ts";
 import { PROMPT_AUDITOR, armarEntradaAuditor, textosDeEvaluacion, aplicarAuditoria, extraerJson, fallaCerrada, MISION_DE_RESPALDO, quitarEjemplosQuePidenPermiso, HERRAMIENTA_VEREDICTOS, veredictosDeRespuesta } from "../_shared/auditar_coaching.ts";
 import { PROMPT_VARA, HERRAMIENTA_VARA, presupuestoVara, revisionesDeRespuesta, pasarPorLaVara, revisarRespuestaDeDisputa, type RevisionVara } from "../_shared/vara_ejemplos.ts";
 import { completarYOrdenarObservaciones } from "../_shared/observaciones_rubrica.ts";
@@ -600,7 +600,7 @@ async function llamarAuditor(apiKey: string, system: string, user: string, maxTo
 }
 
 /** El juez de las pruebas contesta con una herramienta: un juicio por acusación. */
-async function llamarJuez(apiKey: string, entrada: string, quien: QuienLlama, acusaciones: number, fase: "juez" | "vara_juez" | "juez_previo" = "juez"): Promise<Juicio[] | null> {
+async function llamarJuez(apiKey: string, entrada: string, quien: QuienLlama, acusaciones: number, fase: "juez" | "vara_juez" | "juez_previo" | "juez_confirma" = "juez"): Promise<Juicio[] | null> {
   // Mensaje 130: el tope crece con las acusaciones; si aun así se corta, se
   // dice en el log y se intenta una vez con el doble (hasta el tope máximo).
   let tope = presupuestoJuez(acusaciones);
@@ -1258,22 +1258,39 @@ async function atender(body: ReqBody): Promise<Response> {
     if (phase === "evaluate") {
       const porRevisar = fallasARevisar(practice_script);
       segundaMirada.revisadas = porRevisar.length;
-      if (porRevisar.length > 0) {
-        const t0 = Date.now();
-        const entradaPrevia = armarEntradaJuez(porRevisar, fullHistory);
-        for (let intento = 1; intento <= 2 && !revisionPrevia; intento++) {
+      // Dos intentos por juicio; null si el juez no contestó.
+      const pedirJuicios = async (acusadas: typeof porRevisar, fase: "juez_previo" | "juez_confirma"): Promise<Juicio[] | null> => {
+        const entrada = armarEntradaJuez(acusadas, fullHistory);
+        for (let intento = 1; intento <= 2; intento++) {
           try {
-            const juicios = await llamarJuez(apiKey, entradaPrevia, { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null, prueba }, porRevisar.length, "juez_previo");
+            const juicios = await llamarJuez(apiKey, entrada, { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null, prueba }, acusadas.length, fase);
             if (!juicios) throw new Error("el juez no entregó juicios");
-            revisionPrevia = resumirRevision(porRevisar, juicios, fullHistory);
-            segundaMirada.intentos = intento;
-            console.log("[closer-voice] segunda mirada", { session_id, node_id, juicios });
+            console.log(`[closer-voice] segunda mirada (${fase})`, { session_id, node_id, juicios });
+            return juicios;
           } catch (e) {
-            console.error(`[closer-voice] segunda mirada, intento ${intento}:`, e);
+            console.error(`[closer-voice] segunda mirada (${fase}), intento ${intento}:`, e);
             if (intento < 2) await new Promise((res) => setTimeout(res, 600));
           }
         }
-        if (!revisionPrevia) segundaMirada.error = true;
+        return null;
+      };
+      if (porRevisar.length > 0) {
+        const t0 = Date.now();
+        const juicios = await pedirJuicios(porRevisar, "juez_previo");
+        if (juicios) {
+          let r = resumirRevision(porRevisar, juicios, fullHistory);
+          // Mensaje 193: el segundo voto. Una falla solo queda cometida si otro
+          // juicio, que no ve el primero, también la reprueba.
+          if (r.confirmadas.length > 0) {
+            const porConfirmar = fallasPorConfirmar(r, porRevisar);
+            r = confirmarConSegundoVoto(r, porConfirmar, await pedirJuicios(porConfirmar, "juez_confirma"), fullHistory);
+            segundaMirada.sin_segundo_voto = (r.sin_segundo_voto ?? []).length;
+            if ((r.sin_segundo_voto ?? []).length > 0) console.warn("[closer-voice] segunda mirada: el segundo voto no confirmó", { session_id, node_id, fallas: r.sin_segundo_voto });
+          }
+          revisionPrevia = r;
+        } else {
+          segundaMirada.error = true;
+        }
         segundaMirada.latencia_ms = Date.now() - t0;
       }
     }

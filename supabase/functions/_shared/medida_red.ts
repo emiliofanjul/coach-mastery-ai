@@ -31,6 +31,8 @@ export type Ensenanza = {
   mirada_quitadas?: number;
   /** 1 si el juez no contestó y se calificó como antes. */
   mirada_error?: number;
+  /** Mensaje 193: las que el primer juicio reprobó y el segundo no confirmó (no se decidieron). */
+  mirada_sin_segundo_voto?: number;
 };
 
 /** saca la medida de la enseñanza de la auditoría que devuelve la calificación. */
@@ -53,6 +55,7 @@ export function ensenanzaDe(aud: any): Ensenanza | null {
         mirada_agregadas: n(aud.segunda_mirada.agregadas),
         mirada_quitadas: n(aud.segunda_mirada.quitadas),
         mirada_error: aud.segunda_mirada.error ? 1 : 0,
+        mirada_sin_segundo_voto: n(aud.segunda_mirada.sin_segundo_voto),
       }
       : {}),
   };
