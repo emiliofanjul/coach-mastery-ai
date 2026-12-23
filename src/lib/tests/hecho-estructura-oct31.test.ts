@@ -63,6 +63,7 @@ describe("El hecho decide la estructura", () => {
   it("closer-voice lo aplica antes del juez y se lo pasa", () => {
     const i = voz.indexOf("const criteriosPorHecho = criteriosPorHechoDePregunta(evaluation, practice_script);");
     expect(i).toBeGreaterThan(0);
-    expect(i).toBeLessThan(voz.indexOf("const acusaciones = acusacionesConPrueba(evaluation, practice_script, criteriosPorHecho);"));
+    // Mensaje 192: también pasa las fallas que ya confirmó la segunda mirada.
+    expect(i).toBeLessThan(voz.indexOf("const acusaciones = acusacionesConPrueba(evaluation, practice_script, criteriosPorHecho, (revisionPrevia?.confirmadas ?? []).map((c) => c.id));"));
   });
 });

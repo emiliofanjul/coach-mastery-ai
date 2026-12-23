@@ -34,6 +34,7 @@ import { filtrarSiguienteNivel, pasoDelNodo } from "../_shared/siguiente_nivel.t
 import { fallasPorHechoDePregunta, criteriosPorHechoDePregunta, corregirPreguntaPorSignos } from "../_shared/hechos_pregunta.ts";
 import { fallasPorHechoDeLosNo } from "../_shared/hechos_no.ts";
 import { PROMPT_JUEZ, HERRAMIENTA_JUICIOS, presupuestoJuez, TOPE_MAXIMO_JUEZ, acusacionesConPrueba, armarEntradaJuez, juiciosDeRespuesta, aplicarJuicios, juiciosConCitasValidas, type Juicio } from "../_shared/juez_pruebas.ts";
+import { fallasARevisar, resumirRevision, bloqueRevisionPrevia, aplicarRevisionPrevia, type RevisionPrevia } from "../_shared/revision_previa.ts";
 import { PROMPT_AUDITOR, armarEntradaAuditor, textosDeEvaluacion, aplicarAuditoria, extraerJson, fallaCerrada, MISION_DE_RESPALDO, quitarEjemplosQuePidenPermiso, HERRAMIENTA_VEREDICTOS, veredictosDeRespuesta } from "../_shared/auditar_coaching.ts";
 import { PROMPT_VARA, HERRAMIENTA_VARA, presupuestoVara, revisionesDeRespuesta, pasarPorLaVara, revisarRespuestaDeDisputa, type RevisionVara } from "../_shared/vara_ejemplos.ts";
 import { completarYOrdenarObservaciones } from "../_shared/observaciones_rubrica.ts";
@@ -599,7 +600,7 @@ async function llamarAuditor(apiKey: string, system: string, user: string, maxTo
 }
 
 /** El juez de las pruebas contesta con una herramienta: un juicio por acusación. */
-async function llamarJuez(apiKey: string, entrada: string, quien: QuienLlama, acusaciones: number, fase: "juez" | "vara_juez" = "juez"): Promise<Juicio[] | null> {
+async function llamarJuez(apiKey: string, entrada: string, quien: QuienLlama, acusaciones: number, fase: "juez" | "vara_juez" | "juez_previo" = "juez"): Promise<Juicio[] | null> {
   // Mensaje 130: el tope crece con las acusaciones; si aun así se corta, se
   // dice en el log y se intenta una vez con el doble (hasta el tope máximo).
   let tope = presupuestoJuez(acusaciones);
@@ -1248,10 +1249,40 @@ async function atender(body: ReqBody): Promise<Response> {
     })();
 
 
+    // LA SEGUNDA MIRADA (mensaje 192): antes de calificar, el juez aplica la
+    // prueba de cada falla del nodo a la conversación, aunque nadie la haya
+    // señalado. El evaluador recibe lo que decidió como un hecho y escribe
+    // sabiéndolo. Falla abierta: si el juez no contesta, se califica como antes.
+    let revisionPrevia: RevisionPrevia | null = null;
+    const segundaMirada: any = { revisadas: 0 };
+    if (phase === "evaluate") {
+      const porRevisar = fallasARevisar(practice_script);
+      segundaMirada.revisadas = porRevisar.length;
+      if (porRevisar.length > 0) {
+        const t0 = Date.now();
+        const entradaPrevia = armarEntradaJuez(porRevisar, fullHistory);
+        for (let intento = 1; intento <= 2 && !revisionPrevia; intento++) {
+          try {
+            const juicios = await llamarJuez(apiKey, entradaPrevia, { session_id: session_id ?? null, company_id: body.company_id ?? null, seller_id: body.seller_id ?? null, prueba }, porRevisar.length, "juez_previo");
+            if (!juicios) throw new Error("el juez no entregó juicios");
+            revisionPrevia = resumirRevision(porRevisar, juicios, fullHistory);
+            segundaMirada.intentos = intento;
+            console.log("[closer-voice] segunda mirada", { session_id, node_id, juicios });
+          } catch (e) {
+            console.error(`[closer-voice] segunda mirada, intento ${intento}:`, e);
+            if (intento < 2) await new Promise((res) => setTimeout(res, 600));
+          }
+        }
+        if (!revisionPrevia) segundaMirada.error = true;
+        segundaMirada.latencia_ms = Date.now() - t0;
+      }
+    }
+    const bloquePrevio = revisionPrevia ? bloqueRevisionPrevia(revisionPrevia) : "";
+
     const messages = phase === "evaluate" ? [
       {
         role: "user",
-        content: `conversation_history:\n${JSON.stringify(fullHistory, null, 2)}`,
+        content: `conversation_history:\n${JSON.stringify(fullHistory, null, 2)}${bloquePrevio ? `\n\n${bloquePrevio}` : ""}`,
       },
     ] : phase === "generate_example" ? [
       { role: "user", content: `Genera el ejemplo ahora.` },
@@ -1492,6 +1523,19 @@ async function atender(body: ReqBody): Promise<Response> {
       // y el vendedor sigue con su tema → insistir. También ANTES del juez.
       const fallasPorNo = fallasPorHechoDeLosNo(evaluation, practice_script, fullHistory);
       if (fallasPorNo.length > 0) console.warn("[closer-voice] fallas agregadas por el hecho de los no", { session_id, node_id, fallas: fallasPorNo });
+      // Mensaje 192: la evaluación dice lo que decidió la segunda mirada. Después
+      // de los hechos y del guardarraíl, antes del juez de las acusaciones.
+      const previa = revisionPrevia
+        ? aplicarRevisionPrevia(evaluation, revisionPrevia, [...fallasPorHecho, ...fallasPorNo])
+        : { agregadas: [] as string[], quitadas: [] as { id: string; tipo: string; razon?: string }[] };
+      if (revisionPrevia) {
+        segundaMirada.confirmadas = revisionPrevia.confirmadas.length;
+        segundaMirada.no_cometidas = revisionPrevia.no_cometidas.length;
+        segundaMirada.sin_comprobar = revisionPrevia.sin_comprobar.length;
+        segundaMirada.agregadas = previa.agregadas.length;
+        segundaMirada.quitadas = previa.quitadas.length;
+        if (previa.agregadas.length + previa.quitadas.length > 0) console.warn("[closer-voice] segunda mirada: el evaluador no siguió lo que decidió el juez", { session_id, node_id, agregadas: previa.agregadas, quitadas: previa.quitadas.map((q) => q.id) });
+      }
 
       // Radar: normalización estricta. Sin lista de vigilancia → sin regresiones.
       const radarAllowedIds = new Set(radarSkills.map((s) => s.id));
@@ -1552,7 +1596,7 @@ async function atender(body: ReqBody): Promise<Response> {
       const tRevision = Date.now();
       const juez: any = { acusaciones: 0, fallas_quitadas: 0, criterios_corregidos: 0 };
       let quitadasPorJuez: { id: string; tipo: string; razon?: string }[] = [];
-      const acusaciones = acusacionesConPrueba(evaluation, practice_script, criteriosPorHecho);
+      const acusaciones = acusacionesConPrueba(evaluation, practice_script, criteriosPorHecho, (revisionPrevia?.confirmadas ?? []).map((c) => c.id));
       juez.acusaciones = acusaciones.length;
       const juzgar = async (): Promise<Juicio[] | null> => {
         if (acusaciones.length === 0) return null;
@@ -1605,8 +1649,9 @@ async function atender(body: ReqBody): Promise<Response> {
         return { ok: false, revisados: textos.length, veredictos: null, intentos: 3 };
       };
 
-      let auditoria: any = { revisados: 0, corregidos: 0, descartados: 0, juez, fallas_por_hecho: fallasPorHecho.length, fallas_por_no: fallasPorNo.length };
-      const [juicios, primera] = await Promise.all([juzgar(), auditar([])]);
+      let auditoria: any = { revisados: 0, corregidos: 0, descartados: 0, juez, fallas_por_hecho: fallasPorHecho.length, fallas_por_no: fallasPorNo.length, segunda_mirada: segundaMirada };
+      // Mensaje 192: el auditor sabe desde la primera vuelta qué quitó la segunda mirada.
+      const [juicios, primera] = await Promise.all([juzgar(), auditar(previa.quitadas)]);
       auditoria.revisados = primera.revisados;
       let auditorOk = primera.ok;
       if (primera.veredictos) {

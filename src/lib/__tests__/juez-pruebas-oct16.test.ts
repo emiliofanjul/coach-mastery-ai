@@ -118,7 +118,8 @@ describe("El juez en el evaluador", () => {
     expect(voz).toMatch(/const PROMPT_VERSION = "v2\.9\.[2-9]"/);
   });
   it("mensaje 96: el juez y el auditor corren al mismo tiempo; si el juez quitó algo, se revisa otra vez", () => {
-    expect(voz).toContain("const [juicios, primera] = await Promise.all([juzgar(), auditar([])]);");
+    // Mensaje 192: el auditor sabe desde la primera vuelta qué quitó la segunda mirada.
+    expect(voz).toContain("const [juicios, primera] = await Promise.all([juzgar(), auditar(previa.quitadas)]);");
     expect(voz).toContain("const segunda = await auditar(quitadasPorJuez);");
     // Lo del juez se aplica después del auditor: los ids del auditor son posiciones.
     expect(voz.indexOf("aplicarAuditoria(evaluation, primera.veredictos)")).toBeLessThan(voz.indexOf("quitadasPorJuez = aplicarJuicios(evaluation, acusaciones, validos)"));

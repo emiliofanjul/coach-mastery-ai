@@ -17,6 +17,12 @@ import { entradaDeHerramienta } from "./modelos.ts";
 // agrega fallas ni baja un criterio. Si el juez falla, todo se queda como lo
 // dejó el evaluador (Emilio: "no queremos estar parchando, queremos
 // arreglarlo de raíz").
+//
+// Mensaje 192 (7-dic-2026): el mismo juez hace también la SEGUNDA MIRADA
+// (revision_previa.ts). Antes de que el evaluador califique, aplica la prueba
+// de CADA falla del nodo, aunque nadie la haya señalado, y el evaluador escribe
+// sabiendo lo que ya decidió. Así una falla cometida no se escapa porque el
+// evaluador no la vio (G31, G124), y una no cometida no se marca.
 
 export interface Acusacion {
   /** id de la falla o del criterio */
@@ -28,6 +34,8 @@ export interface Acusacion {
   en_este_nodo: string;
   /** lo que el evaluador señaló: la frase citada (falla) o la pieza que falta (criterio) */
   senalado: string;
+  /** Mensaje 192: nadie la ha señalado; el juez revisa si el vendedor la cometió (segunda mirada). */
+  revision?: boolean;
 }
 
 /**
@@ -41,18 +49,20 @@ export interface Acusacion {
 export interface Cita { turno: number; quien: string; dijo: string }
 export interface Juicio { id: string; tipo: string; conducta: "pasa" | "reprueba" | "no_aplica"; razon?: string; citas?: Cita[] }
 
-const tienePrueba = (s: unknown): s is string => typeof s === "string" && s.includes("LA PRUEBA");
+export const tienePrueba = (s: unknown): s is string => typeof s === "string" && s.includes("LA PRUEBA");
 
 /** Las acusaciones del evaluador que tienen una prueba escrita en su regla. */
 /**
  * Mensaje 115: «decididosPorHecho» son criterios que ya decidió un hecho
  * (criteriosPorHechoDePregunta). No van al juez: un juicio no contradice un hecho.
  */
-export function acusacionesConPrueba(ev: any, ps: any, decididosPorHecho: string[] = []): Acusacion[] {
+export function acusacionesConPrueba(ev: any, ps: any, decididosPorHecho: string[] = [], fallasYaJuzgadas: string[] = []): Acusacion[] {
   const out: Acusacion[] = [];
   const fallas: any[] = Array.isArray(ps?.failure_criteria) ? ps.failure_criteria : [];
   const evidencia: any[] = Array.isArray(ev?.evidencia_flags) ? ev.evidencia_flags : [];
   for (const id of Array.isArray(ev?.flags_detected) ? ev.flags_detected : []) {
+    // Mensaje 192: la que el juez ya confirmó en la segunda mirada no se juzga dos veces.
+    if (fallasYaJuzgadas.includes(id)) continue;
     const f = fallas.find((x) => x?.id === id);
     const regla = f?.regla_resumen ?? f?.description;
     if (!tienePrueba(regla)) continue;
@@ -82,7 +92,7 @@ Tu único trabajo es aplicar LA PRUEBA, tal como está escrita, a lo que el vend
 4. Si la regla describe lo que hay que HACER (un criterio), el vendedor PASA si hizo todo lo que la prueba pide. REPRUEBA solo si falta una pieza que la prueba pide. Si la regla dice cuándo el criterio es no_aplica, y eso es lo que pasó en la conversación, la conducta es "no_aplica": no pasa ni reprueba, porque hoy no había cómo demostrarlo. "no_aplica" es solo para criterios.
 5. Lo que dijo el evaluador es una pista y puede estar equivocado: compruébalo en la conversación. "En este nodo" dice cómo se aplica la regla aquí; si choca con la prueba, manda la prueba.
 6. Sé coherente: la misma frase no puede contar como bien hecha para una regla y como mal hecha para otra que pide lo mismo.
-7. Solo juzgas lo que recibes. No buscas otras fallas ni opinas de lo demás.
+7. Solo juzgas lo que recibes. No buscas otras fallas ni opinas de lo demás. Si una acusación trae «nadie_la_ha_senalado», nadie acusó todavía: aplica su prueba a toda la conversación igual que a las demás. El vendedor REPRUEBA solo si una de sus frases comete el error; si ninguna lo comete, PASA.
 8. CITA ANTES DE DECIDIR. En "citas" copia, LETRA POR LETRA y en el orden de la conversación, las frases que deciden la prueba, cada una con su número de "turno" y "quien" la dijo, tal como vienen en la conversación. Si la prueba pregunta qué hizo el vendedor DESPUÉS de algo (después de una respuesta vaga, de un «no», de la señal), cita las dos cosas: lo que pasó y el turno que siguió. Si la prueba depende de que algo NO pasó, cita los turnos donde habría tenido que pasar. Decide solo con lo que citaste: si una frase no está en la conversación, no existe.
 
 Para cada acusación: primero "citas"; luego "respuesta", en menos de 30 palabras: la respuesta a la pregunta de la prueba con base en esas citas. Después "conducta": "pasa", "reprueba" o, solo en un criterio cuya regla lo prevé, "no_aplica". Entrega todo con la herramienta "juicios", uno por acusación, con su mismo "id" y "tipo".`;
@@ -154,7 +164,10 @@ export function armarEntradaJuez(acusaciones: Acusacion[], conversacion: { role?
       regla: a.regla.slice(0, LARGO_REGLA_JUEZ),
       en_este_nodo: a.en_este_nodo.slice(0, 600),
       // Lo que dijo el evaluador: una pista, que puede estar equivocada.
-      [a.tipo === "falla" ? "frase_que_cito_el_evaluador" : "lo_que_el_evaluador_dice_que_falta"]: a.senalado.slice(0, 300),
+      // Mensaje 192: en la segunda mirada nadie la ha señalado.
+      ...(a.revision
+        ? { nadie_la_ha_senalado: "Revisa toda la conversación: ¿alguna frase del vendedor comete este error?" }
+        : { [a.tipo === "falla" ? "frase_que_cito_el_evaluador" : "lo_que_el_evaluador_dice_que_falta"]: a.senalado.slice(0, 300) }),
     })),
   });
 }

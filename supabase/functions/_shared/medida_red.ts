@@ -23,6 +23,14 @@ export type Ensenanza = {
   huecos_rellenados?: number;
   /** Mensaje 191: textos con huecos que no se pudieron rellenar y no salieron. */
   huecos_quitados?: number;
+  /** Mensaje 192: la segunda mirada (solo si corrió). Fallas que el juez vio cometidas. */
+  mirada_confirmadas?: number;
+  /** Confirmadas que el evaluador no marcó, aunque se le dijo: las marcó el código. */
+  mirada_agregadas?: number;
+  /** Las que el evaluador marcó y el juez vio que no se cometieron: las quitó el código. */
+  mirada_quitadas?: number;
+  /** 1 si el juez no contestó y se calificó como antes. */
+  mirada_error?: number;
 };
 
 /** saca la medida de la enseñanza de la auditoría que devuelve la calificación. */
@@ -38,6 +46,15 @@ export function ensenanzaDe(aud: any): Ensenanza | null {
     revisados: n(aud.vara?.revisados),
     // Mensaje 191: solo cuando hubo huecos.
     ...(aud.huecos && typeof aud.huecos === "object" ? { huecos_rellenados: n(aud.huecos.rellenados), huecos_quitados: n(aud.huecos.quitados) } : {}),
+    // Mensaje 192: solo cuando hubo fallas que revisar.
+    ...(aud.segunda_mirada && typeof aud.segunda_mirada === "object" && n(aud.segunda_mirada.revisadas) > 0
+      ? {
+        mirada_confirmadas: n(aud.segunda_mirada.confirmadas),
+        mirada_agregadas: n(aud.segunda_mirada.agregadas),
+        mirada_quitadas: n(aud.segunda_mirada.quitadas),
+        mirada_error: aud.segunda_mirada.error ? 1 : 0,
+      }
+      : {}),
   };
 }
 
